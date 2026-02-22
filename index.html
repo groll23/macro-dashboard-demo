@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Global Macro Dashboard — Demo</title>
+<style>
+/* ── BLOOMBERG DARK THEME ─────────────────────────────── */
+:root {
+  --bg:        #0D1117;
+  --surface:   #161B22;
+  --card:      #1C2541;
+  --card-hov:  #243054;
+  --header:    #1C2541;
+  --border:    #30363D;
+  --text:      #E6EDF3;
+  --text-dim:  #8B949E;
+  --green:     #007A33;
+  --green-bg:  #0D2818;
+  --red:       #B81D13;
+  --red-bg:    #2D1117;
+  --yellow:    #FFC300;
+  --yellow-bg: #2D2200;
+  --blue:      #3A86FF;
+  --accent:    #58A6FF;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Segoe UI', -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* ── TOP BAR ──────────────────────────────────────────── */
+.topbar {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--header);
+  border-bottom: 2px solid var(--blue);
+  padding: 10px 24px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.topbar h1 {
+  font-size: 18px; font-weight: 700;
+  background: linear-gradient(90deg, var(--blue), var(--green));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.topbar .meta { font-size: 11px; color: var(--text-dim); }
+.topbar .btn {
+  background: var(--blue); color: #fff; border: none;
+  padding: 6px 16px; border-radius: 4px; cursor: pointer;
+  font-size: 12px; font-weight: 600;
+  transition: background .15s;
+}
+.topbar .btn:hover { background: #2563eb; }
+
+/* ── NAV ──────────────────────────────────────────────── */
+.nav {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 6px 24px;
+  display: flex; gap: 4px; flex-wrap: wrap;
+  position: sticky; top: 52px; z-index: 99;
+}
+.nav a {
+  color: var(--text-dim); text-decoration: none;
+  padding: 4px 10px; border-radius: 4px;
+  font-size: 11px; font-weight: 600; letter-spacing: .3px;
+  transition: all .15s;
+}
+.nav a:hover, .nav a.active {
+  background: var(--card); color: var(--accent);
+}
+
+/* ── MAIN CONTENT ─────────────────────────────────────── */
+.container { max-width: 1400px; margin: 0 auto; padding: 16px 24px; }
+
+/* ── CARDS ────────────────────────────────────────────── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 16px;
+  overflow: hidden;
+  transition: border-color .15s;
+}
+.card:hover { border-color: var(--blue); }
+
+.card-header {
+  background: var(--card);
+  padding: 12px 20px;
+  cursor: pointer;
+  display: flex; justify-content: space-between; align-items: center;
+  user-select: none;
+}
+.card-header h2 {
+  font-size: 14px; font-weight: 700;
+  letter-spacing: .5px; text-transform: uppercase;
+}
+.card-header .chevron {
+  font-size: 18px; color: var(--text-dim);
+  transition: transform .2s;
+}
+.card.collapsed .card-header .chevron { transform: rotate(-90deg); }
+.card.collapsed .card-body { display: none; }
+.card-body { padding: 16px 20px; }
+
+/* ── KPI GRID ─────────────────────────────────────────── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px; margin-bottom: 16px;
+}
+.kpi {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px 16px;
+  text-align: center;
+}
+.kpi-label { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: .5px; }
+.kpi-val { font-size: 22px; font-weight: 700; margin: 4px 0 2px; }
+
+/* ── TABLES ───────────────────────────────────────────── */
+table {
+  width: 100%; border-collapse: collapse;
+  margin: 8px 0; font-size: 12px;
+}
+table.narrow { max-width: 800px; }
+thead tr {
+  background: var(--header);
+}
+th {
+  padding: 8px 12px; text-align: center;
+  font-weight: 600; font-size: 11px;
+  letter-spacing: .3px; text-transform: uppercase;
+  color: #fff; border-bottom: 2px solid var(--blue);
+}
+th:first-child, td:first-child { text-align: left; }
+td {
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--border);
+}
+tbody tr:nth-child(odd) { background: rgba(22,27,34,.6); }
+tbody tr:nth-child(even) { background: rgba(28,37,65,.25); }
+tbody tr:hover { background: var(--card-hov); }
+td.tk { font-weight: 700; white-space: nowrap; }
+td.num { text-align: center; font-variant-numeric: tabular-nums; }
+td.accent, .accent { color: var(--accent) !important; font-weight: 700; }
+
+/* ── POS/NEG/NEU ──────────────────────────────────────── */
+.pos { color: var(--green); font-weight: 700; }
+.neg { color: var(--red); font-weight: 700; }
+.neu { color: var(--yellow); font-weight: 700; }
+
+/* ── SIGNALS LIST ─────────────────────────────────────── */
+.signals {
+  list-style: none; padding: 8px 0;
+}
+.signals li {
+  padding: 4px 0 4px 16px;
+  position: relative; font-size: 12px;
+}
+.signals li::before {
+  content: "\25B8"; position: absolute; left: 0;
+  color: var(--blue);
+}
+.signals li.warn { color: var(--yellow); }
+.signals li.warn::before { content: "\26A0"; color: var(--yellow); }
+
+/* ── REGIME BADGE ─────────────────────────────────────── */
+.regime-badge {
+  display: inline-block;
+  background: var(--card);
+  border: 1px solid var(--blue);
+  border-radius: 4px;
+  padding: 6px 14px;
+  font-size: 12px; font-weight: 700;
+  margin: 8px 0;
+  letter-spacing: .3px;
+}
+
+/* ── GAUGE ────────────────────────────────────────────── */
+.gauge-wrap { display: flex; align-items: center; gap: 16px; margin: 8px 0; }
+.gauge-score {
+  font-size: 36px; font-weight: 800;
+  min-width: 80px; text-align: center;
+}
+
+/* ── ALERT BADGES ─────────────────────────────────────── */
+.badge {
+  display: inline-block; padding: 2px 8px;
+  border-radius: 3px; font-size: 10px; font-weight: 700;
+  letter-spacing: .5px;
+}
+.badge-high { background: var(--red); color: #fff; }
+.badge-med  { background: var(--yellow); color: #000; }
+.badge-low  { background: var(--border); color: var(--text); }
+.badge-tw   { background: var(--green); color: #fff; }
+.badge-n    { background: var(--yellow); color: #000; }
+.badge-hw   { background: var(--red); color: #fff; }
+.alert-summary {
+  margin-top: 12px; padding: 8px 12px;
+  background: var(--card); border-radius: 4px;
+  font-weight: 700; font-size: 13px;
+}
+
+/* ── MACRO SENSITIVITY NOTE ────────────────────────────── */
+.sens-note {
+  font-size: 10px; color: var(--text-dim);
+  text-align: left !important; max-width: 260px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+td .badge { font-size: 9px; padding: 1px 6px; }
+
+/* ── SECTION LABELS INSIDE CARDS ──────────────────────── */
+.section-label {
+  font-size: 13px; font-weight: 700;
+  color: var(--accent); margin: 16px 0 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* ── RESPONSIVE ───────────────────────────────────────── */
+@media (max-width: 900px) {
+  .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+  .nav { gap: 2px; }
+  .nav a { font-size: 10px; padding: 3px 6px; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div style="background:#1a0a00;border-bottom:2px solid #FFC300;padding:7px 24px;text-align:center;font-size:12px;color:#FFC300;font-weight:700;letter-spacing:1px;">
+  ⚠️ DEMO VERSION — Sample portfolio data only. No real investor information contained herein.
+</div>
+<div class="topbar">
+  <div>
+    <h1>GLOBAL MACRO DASHBOARD</h1>
+    <div class="meta">Market data: 2026-02-21 &nbsp;|&nbsp; Demo Version &nbsp;|&nbsp; Sample Portfolio — 35 Positions</div>
+  </div>
+  <button class="btn" onclick="showRefresh()">&#8635; Refresh Data</button>
+</div>
+
+<!-- NAV -->
+<div class="nav" id="nav">
+  <a href="#dashboard" class="active">Dashboard</a>
+  <a href="#portfolio">Portfolio Impact</a>
+  <a href="#rates">Rates</a>
+  <a href="#inflation">Inflation</a>
+  <a href="#currencies">Currencies</a>
+  <a href="#commodities">Commodities</a>
+  <a href="#growth">Econ. Growth</a>
+  <a href="#credit">Credit &amp; Debt</a>
+  <a href="#sectors">Sector Heatmap</a>
+  <a href="#pulse">Market Pulse</a>
+  <a href="#regime">Market Regime</a>
+  <a href="#alerts">Alerts <span class="badge badge-high" style="font-size:9px">15</span></a>
+</div>
+
+<div class="container">
+
+<!-- MACRO_REGIME_START -->
+<div class="card" id="macro-regime" style="border-color:var(--green)">
+  <div class="card-header" onclick="toggle(this)">
+    <h2>Macro Regime Overlay &nbsp;<span class="badge badge-tw" style="font-size:11px;padding:4px 12px;vertical-align:middle">RISK-ON</span></h2>
+    <span class="chevron">&#9660;</span>
+  </div>
+  <div class="card-body">
+    <div style="font-size:11px;color:var(--text-dim);margin-bottom:8px">FRED data &mdash; refreshed 2026-02-20</div>
+    <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr)">
+      <div class="kpi">
+        <div class="kpi-label">Fed Funds Rate</div>
+        <div class="kpi-val accent">3.64%</div>
+        <div style="font-size:11px;color:var(--text-dim);margin-top:2px">90d: <span class="pos">-0.45pp</span></div>
+        <div style="font-size:10px;color:var(--text-dim);margin-top:1px">2026-01-01</div>
+        <div style="margin-top:6px"><span class="badge badge-tw">BULLISH</span></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">USD Trade-Wtd</div>
+        <div class="kpi-val accent">117.5</div>
+        <div style="font-size:11px;color:var(--text-dim);margin-top:2px">90d: <span class="pos">-2.8%</span></div>
+        <div style="font-size:10px;color:var(--text-dim);margin-top:1px">2026-02-13</div>
+        <div style="margin-top:6px"><span class="badge badge-tw">BULLISH</span></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">10Y Real Yield</div>
+        <div class="kpi-val accent">1.79%</div>
+        <div style="font-size:11px;color:var(--text-dim);margin-top:2px">90d: <span class="neu">-0.03pp</span></div>
+        <div style="font-size:10px;color:var(--text-dim);margin-top:1px">2026-02-19</div>
+        <div style="margin-top:6px"><span class="badge badge-n">NEUTRAL</span></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Fed Balance Sheet</div>
+        <div class="kpi-val accent">$6.61T</div>
+        <div style="font-size:11px;color:var(--text-dim);margin-top:2px">90d: <span class="pos">+58B</span></div>
+        <div style="font-size:10px;color:var(--text-dim);margin-top:1px">2026-02-18</div>
+        <div style="margin-top:6px"><span class="badge badge-tw">BULLISH</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- MACRO_REGIME_END -->
+
+<!-- 1. DASHBOARD -->
+<div class="card" id="dashboard">
+  <div class="card-header" onclick="toggle(this)">
+    <h2>Dashboard &mdash; Overview</h2><span class="chevron">&#9660;</span>
+  </div>
+  <div class="card-body">
+    <div class="section-label">Market Overview</div>
+    <div class="kpi-grid"><div class="kpi">
+        <div class="kpi-label">S&amp;P 500</div>
+        <div class="kpi-val">681.75</div>
+        <div class="neg">-0.21% YTD</div>
+    </div><div class="kpi">
+        <div class="kpi-label">Nasdaq 100</div>
+        <div class="kpi-val">601.92</div>
+        <div class="neg">-1.83% YTD</div>
+    </div><div class="kpi">
+        <div class="kpi-label">Russell 2000</div>
+        <div class="kpi-val">262.96</div>
+        <div class="pos">+5.70% YTD</div>
+    </div><div class="kpi">
+        <div class="kpi-label">Dow Jones</div>
+        <div class="kpi-val">495.28</div>
+        <div class="pos">+2.45% YTD</div>
+    </div><div class="kpi">
+        <div class="kpi-label">VIX</div>
+        <div class="kpi-val">20.60</div>
+        <div class="pos">+41.97% YTD</div>
+    </div></div>
+    <div class="section-label">Macro Signals</div>
+    <div class="kpi-grid"><div class="kpi">
+        <div class="kpi-label">Gold</div>
+        <div class="kpi-val">462.62</div>
+        <div class="pos">+16.15% YTD</div>
+    </div><div class="kpi">
+        <div class="kpi-label">Crude Oil</div>
+        <div class="kpi-val">76.22</div>
+        <div class="pos">+10.53% YTD</div>
+    </div><div class="kpi">
+        <div class="kpi-label">US Dollar</div>
+        <div class="kpi-val">96.88</div>
+        <div class="neg">-1.56% YTD</div>
+    </div><div class="kpi">
+        <div class="kpi-label">Long Bonds</div>
+        <div class="kpi-val">89.72</div>
+        <div class="pos">+3.49% YTD</div>
+    </div><div class="kpi">
+        <div class="kpi-label">Bitcoin</div>
+        <div class="kpi-val">66,221.84</div>
+        <div class="neg">-25.37% YTD</div>
+    </div></div>
+    <div class="section-label">Portfolio Snapshot</div>
+    <div class="kpi-grid">
+<div class="kpi"><div class="kpi-label">Current NAV</div><div class="kpi-val">$500,000</div></div>
+<div class="kpi"><div class="kpi-label">Total Return</div><div class="kpi-val pos">+12.30%</div></div>
+<div class="kpi"><div class="kpi-label">Invested</div><div class="kpi-val">$472,500</div></div>
+<div class="kpi"><div class="kpi-label">Cash / MM</div><div class="kpi-val">$27,500</div></div>
+<div class="kpi"><div class="kpi-label">Positions</div><div class="kpi-val">35</div></div>
+</div>
+    <div class="section-label">Top Holdings vs Market</div>
+    <table><thead><tr>
+    <th>Ticker</th><th>Name</th><th>Weight</th><th>Mkt Value</th><th>Price</th><th>G/L %</th>
+</tr></thead><tbody>
+    <tr>
+        <td class="tk">SPY</td><td>SPDR S&amp;P 500 ETF</td>
+        <td class="num accent">9.2%</td>
+        <td class="num">$46,000</td>
+        <td class="num">542.30</td>
+        <td class="num"><span class="pos">+18.40%</span></td>
+    </tr>
+    <tr>
+        <td class="tk">QQQ</td><td>INVESCO QQQ TRUST</td>
+        <td class="num accent">8.5%</td>
+        <td class="num">$42,500</td>
+        <td class="num">461.10</td>
+        <td class="num"><span class="pos">+22.10%</span></td>
+    </tr>
+    <tr>
+        <td class="tk">MSFT</td><td>MICROSOFT CORP</td>
+        <td class="num accent">7.8%</td>
+        <td class="num">$39,000</td>
+        <td class="num">415.20</td>
+        <td class="num"><span class="pos">+31.50%</span></td>
+    </tr>
+    <tr>
+        <td class="tk">AAPL</td><td>APPLE INC</td>
+        <td class="num accent">7.2%</td>
+        <td class="num">$36,000</td>
+        <td class="num">189.75</td>
+        <td class="num"><span class="pos">+15.20%</span></td>
+    </tr>
+    <tr>
+        <td class="tk">NVDA</td><td>NVIDIA CORP</td>
+        <td class="num accent">6.8%</td>
+        <td class="num">$34,000</td>
+        <td class="num">875.40</td>
+        <td class="num"><span class="pos">+42.30%</span></td>
+    </tr>
+    <tr>
+        <td class="tk">JPM</td><td>JPMORGAN CHASE &amp; CO</td>
+        <td class="num accent">5.9%</td>
+        <td class="num">$29,500</td>
+        <td class="num">198.65</td>
+        <td class="num"><span class="pos">+24.80%</span></td>
+    </tr>
+    <tr>
+        <td class="tk">VTI</td><td>VANGUARD TOTAL MKT ETF</td>
+        <td class="num accent">5.5%</td>
+        <td class="num">$27,500</td>
+        <td class="num">242.15</td>
+        <td class="num"><span class="pos">+16.90%</span></td>
+    </tr>
+    <tr>
+        <td class="tk">XOM</td><td>EXXON MOBIL CORP</td>
+        <td class="num accent">5.0%</td>
+        <td class="num">$25,000</td>
+        <td class="num">112.30</td>
+        <td class="num"><span class="pos">+8.70%</span></td>
+    </tr>
+    <tr>
+        <td class="tk">AMZN</td><td>AMAZON COM INC</td>
+        <td class="num accent">4.6%</td>
+        <td class="num">$23,000</td>
+        <td class="num">185.40</td>
+        <td class="num"><span class="pos">+19.60%</span></td>
+    </tr>
+    <tr>
+        <td class="tk">GLD</td><td>SPDR GOLD SHARES ETF</td>
+        <td class="num accent">4.2%</td>
+        <td class="num">$21,000</td>
+        <td class="num">214.80</td>
+        <td class="num"><span class="pos">+13.50%</span></td>
+    </tr>
+    <tr>
+        <td class="tk">LLY</td><td>ELI LILLY AND CO</td>
+        <td class="num accent">3.8%</td>
+        <td class="num">$19,000</td>
+        <td class="num">768.90</td>
+        <td class="num"><span class="pos">+55.20%</span></td>
+    </tr>
+    <tr>
+        <td class="tk">TLT</td><td>ISHARES 20+ YR BOND ETF</td>
+        <td class="num accent">3.4%</td>
+        <td class="num">$17,000</td>
+        <td class="num">95.20</td>
+        <td class="num"><span class="neg">-6.40%</span></td>
+    </tr>
+    <tr>
+        <td class="tk">META</td><td>META PLATFORMS INC</td>
+        <td class="num accent">3.0%</td>
+        <td class="num">$15,000</td>
+        <td class="num">512.30</td>
+        <td class="num"><span class="pos">+38.90%</span></td>
+    </tr>
+    <tr>
+        <td class="tk">GOOGL</td><td>ALPHABET INC CL A</td>
+        <td class="num accent">2.8%</td>
+        <td class="num">$14,000</td>
+        <td class="num">172.45</td>
+        <td class="num"><span class="pos">+28.10%</span></td>
+    </tr>
+    <tr>
+        <td class="tk">BRK.B</td><td>BERKSHIRE HATHAWAY CL B</td>
+        <td class="num accent">2.5%</td>
+        <td class="num">$12,500</td>
+        <td class="num">364.70</td>
+        <td class="num"><span class="pos">+11.30%</span></td>
+    </tr>
+</tbody></table>
+    <div class="section-label">Sector Performance (ranked by YTD)</div>
+    <table><thead><tr>
+    <th>ETF</th><th>Sector</th><th>Price</th>
+    <th>1D%</th><th>1W%</th><th>1M%</th><th>YTD%</th>
+</tr></thead><tbody><tr>
+        <td class="tk">XLE</td><td>Energy</td>
+        <td class="num">54.35</td>
+        <td class="num"><span class="pos">+0.69%</span></td>
+        <td class="num"><span class="pos">+2.07%</span></td>
+        <td class="num"><span class="pos">+13.09%</span></td>
+        <td class="num"><span class="pos">+19.06%</span></td>
+    </tr><tr>
+        <td class="tk">XLB</td><td>Materials</td>
+        <td class="num">53.31</td>
+        <td class="num"><span class="pos">+0.91%</span></td>
+        <td class="num"><span class="pos">+3.49%</span></td>
+        <td class="num"><span class="pos">+9.35%</span></td>
+        <td class="num"><span class="pos">+15.59%</span></td>
+    </tr><tr>
+        <td class="tk">XLP</td><td>Cons. Staples</td>
+        <td class="num">89.51</td>
+        <td class="num"><span class="pos">+0.34%</span></td>
+        <td class="num"><span class="pos">+1.79%</span></td>
+        <td class="num"><span class="pos">+8.85%</span></td>
+        <td class="num"><span class="pos">+15.21%</span></td>
+    </tr><tr>
+        <td class="tk">XLI</td><td>Industrials</td>
+        <td class="num">174.17</td>
+        <td class="num"><span class="pos">+0.82%</span></td>
+        <td class="num"><span class="pos">+0.57%</span></td>
+        <td class="num"><span class="pos">+6.03%</span></td>
+        <td class="num"><span class="pos">+10.25%</span></td>
+    </tr><tr>
+        <td class="tk">XLRE</td><td>Real Estate</td>
+        <td class="num">43.50</td>
+        <td class="num"><span class="pos">+1.47%</span></td>
+        <td class="num"><span class="pos">+3.60%</span></td>
+        <td class="num"><span class="pos">+5.10%</span></td>
+        <td class="num"><span class="pos">+7.73%</span></td>
+    </tr><tr>
+        <td class="tk">XLU</td><td>Utilities</td>
+        <td class="num">46.50</td>
+        <td class="num"><span class="pos">+2.76%</span></td>
+        <td class="num"><span class="pos">+7.27%</span></td>
+        <td class="num"><span class="pos">+7.71%</span></td>
+        <td class="num"><span class="pos">+7.69%</span></td>
+    </tr><tr>
+        <td class="tk">XLV</td><td>Healthcare</td>
+        <td class="num">157.67</td>
+        <td class="num"><span class="pos">+1.07%</span></td>
+        <td class="num"><span class="neg">-0.03%</span></td>
+        <td class="num"><span class="neg">-0.12%</span></td>
+        <td class="num"><span class="pos">+1.39%</span></td>
+    </tr><tr>
+        <td class="tk">XLY</td><td>Cons. Disc.</td>
+        <td class="num">116.18</td>
+        <td class="num"><span class="pos">+0.04%</span></td>
+        <td class="num"><span class="neg">-1.53%</span></td>
+        <td class="num"><span class="neg">-4.97%</span></td>
+        <td class="num"><span class="neg">-1.83%</span></td>
+    </tr><tr>
+        <td class="tk">XLC</td><td>Comm. Svc</td>
+        <td class="num">114.58</td>
+        <td class="num"><span class="neg">-0.05%</span></td>
+        <td class="num"><span class="neg">-1.02%</span></td>
+        <td class="num"><span class="neg">-1.77%</span></td>
+        <td class="num"><span class="neg">-1.98%</span></td>
+    </tr><tr>
+        <td class="tk">XLK</td><td>Technology</td>
+        <td class="num">139.56</td>
+        <td class="num"><span class="pos">+0.25%</span></td>
+        <td class="num"><span class="neg">-1.11%</span></td>
+        <td class="num"><span class="neg">-3.55%</span></td>
+        <td class="num"><span class="neg">-3.28%</span></td>
+    </tr><tr>
+        <td class="tk">XLF</td><td>Financials</td>
+        <td class="num">51.65</td>
+        <td class="num"><span class="neg">-0.08%</span></td>
+        <td class="num"><span class="neg">-4.81%</span></td>
+        <td class="num"><span class="neg">-4.62%</span></td>
+        <td class="num"><span class="neg">-5.97%</span></td>
+    </tr></tbody></table>
+  </div>
+</div>
+
+<!-- 2. PORTFOLIO IMPACT -->
+<div class="card" id="portfolio">
+  <div class="card-header" onclick="toggle(this)">
+    <h2>Portfolio Impact Analysis</h2><span class="chevron">&#9660;</span>
+  </div>
+  <div class="card-body">
+    <div class="section-label">All Positions &mdash; Macro Sensitivity Ratings</div>
+    <div style="font-size:11px;color:var(--text-dim);margin-bottom:8px;">
+      <strong>Rate</strong> = interest rate sensitivity &nbsp;|&nbsp;
+      <strong>Dollar</strong> = USD/FX exposure &nbsp;|&nbsp;
+      <strong>Inflation</strong> = inflation sensitivity &nbsp;|&nbsp;
+      <strong>Signal</strong> = current macro signal &nbsp;&nbsp;
+      <span class="badge badge-high" style="font-size:9px">HIGH</span>
+      <span class="badge badge-med" style="font-size:9px">MED</span>
+      <span class="badge badge-low" style="font-size:9px">LOW</span>
+      &nbsp;
+      <span class="badge badge-tw" style="font-size:9px">TAILWIND</span>
+      <span class="badge badge-n" style="font-size:9px">NEUTRAL</span>
+      <span class="badge badge-hw" style="font-size:9px">HEADWIND</span>
+    </div>
+    <table><thead><tr>
+    <th>Ticker</th><th>Company</th><th>Weight</th>
+    <th>Mkt Value</th><th>G/L %</th>
+    <th>Rate</th><th>Dollar</th><th>Inflation</th><th>Signal</th><th>Explanation</th>
+</tr></thead><tbody>
+    <tr>
+        <td class="tk">SPY</td><td>SPDR S&amp;P 500 ETF</td>
+        <td class="num accent">9.2%</td><td class="num">$46,000</td>
+        <td class="num"><span class="pos">+18.40%</span></td>
+        <td class="num"><span class="badge badge-med">MED</span></td><td class="num"><span class="badge badge-low">LOW</span></td><td class="num"><span class="badge badge-med">MED</span></td><td class="num"><span class="badge badge-n">NEUTRAL</span></td>
+        <td class="sens-note">Broad market ETF; moderate rate sensitivity, low FX exposure, moderate inflation pass-through</td>
+    </tr>
+    <tr>
+        <td class="tk">QQQ</td><td>INVESCO QQQ TRUST</td>
+        <td class="num accent">8.5%</td><td class="num">$42,500</td>
+        <td class="num"><span class="pos">+22.10%</span></td>
+        <td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-med">MED</span></td><td class="num"><span class="badge badge-low">LOW</span></td><td class="num"><span class="badge badge-hw">HEADWIND</span></td>
+        <td class="sens-note">Tech-heavy growth ETF with high rate sensitivity; global revenue creates moderate FX exposure</td>
+    </tr>
+    <tr>
+        <td class="tk">MSFT</td><td>MICROSOFT CORP</td>
+        <td class="num accent">7.8%</td><td class="num">$39,000</td>
+        <td class="num"><span class="pos">+31.50%</span></td>
+        <td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-low">LOW</span></td><td class="num"><span class="badge badge-hw">HEADWIND</span></td>
+        <td class="sens-note">Cloud/AI leader with high growth multiple; ~50% international revenue creates significant USD headwind</td>
+    </tr>
+    <tr>
+        <td class="tk">AAPL</td><td>APPLE INC</td>
+        <td class="num accent">7.2%</td><td class="num">$36,000</td>
+        <td class="num"><span class="pos">+15.20%</span></td>
+        <td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-med">MED</span></td><td class="num"><span class="badge badge-hw">HEADWIND</span></td>
+        <td class="sens-note">Premium consumer tech with 60%+ international revenue; strong dollar materially reduces reported earnings</td>
+    </tr>
+    <tr>
+        <td class="tk">NVDA</td><td>NVIDIA CORP</td>
+        <td class="num accent">6.8%</td><td class="num">$34,000</td>
+        <td class="num"><span class="pos">+42.30%</span></td>
+        <td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-low">LOW</span></td><td class="num"><span class="badge badge-hw">HEADWIND</span></td>
+        <td class="sens-note">AI chip leader; high valuation sensitivity to rates and global dollar exposure</td>
+    </tr>
+    <tr>
+        <td class="tk">JPM</td><td>JPMORGAN CHASE &amp; CO</td>
+        <td class="num accent">5.9%</td><td class="num">$29,500</td>
+        <td class="num"><span class="pos">+24.80%</span></td>
+        <td class="num"><span class="badge badge-med">MED</span></td><td class="num"><span class="badge badge-med">MED</span></td><td class="num"><span class="badge badge-low">LOW</span></td><td class="num"><span class="badge badge-tw">TAILWIND</span></td>
+        <td class="sens-note">Diversified bank earns more NII in higher rate environment; moderate FX from global operations</td>
+    </tr>
+    <tr>
+        <td class="tk">VTI</td><td>VANGUARD TOTAL MKT ETF</td>
+        <td class="num accent">5.5%</td><td class="num">$27,500</td>
+        <td class="num"><span class="pos">+16.90%</span></td>
+        <td class="num"><span class="badge badge-med">MED</span></td><td class="num"><span class="badge badge-low">LOW</span></td><td class="num"><span class="badge badge-med">MED</span></td><td class="num"><span class="badge badge-n">NEUTRAL</span></td>
+        <td class="sens-note">Total US market ETF; diversified exposure provides balanced macro sensitivity across factors</td>
+    </tr>
+    <tr>
+        <td class="tk">XOM</td><td>EXXON MOBIL CORP</td>
+        <td class="num accent">5.0%</td><td class="num">$25,000</td>
+        <td class="num"><span class="pos">+8.70%</span></td>
+        <td class="num"><span class="badge badge-low">LOW</span></td><td class="num"><span class="badge badge-med">MED</span></td><td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-tw">TAILWIND</span></td>
+        <td class="sens-note">Integrated energy major benefits from inflation through oil/gas commodity pricing</td>
+    </tr>
+    <tr>
+        <td class="tk">AMZN</td><td>AMAZON COM INC</td>
+        <td class="num accent">4.6%</td><td class="num">$23,000</td>
+        <td class="num"><span class="pos">+19.60%</span></td>
+        <td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-low">LOW</span></td><td class="num"><span class="badge badge-hw">HEADWIND</span></td>
+        <td class="sens-note">Mega-cap growth pressured by rates; strong dollar hurts AWS international and e-commerce revenue</td>
+    </tr>
+    <tr>
+        <td class="tk">GLD</td><td>SPDR GOLD SHARES ETF</td>
+        <td class="num accent">4.2%</td><td class="num">$21,000</td>
+        <td class="num"><span class="pos">+13.50%</span></td>
+        <td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-tw">TAILWIND</span></td>
+        <td class="sens-note">Gold ETF benefits from inflation and dollar weakness; inverse correlation with real rates</td>
+    </tr>
+    <tr>
+        <td class="tk">LLY</td><td>ELI LILLY AND CO</td>
+        <td class="num accent">3.8%</td><td class="num">$19,000</td>
+        <td class="num"><span class="pos">+55.20%</span></td>
+        <td class="num"><span class="badge badge-med">MED</span></td><td class="num"><span class="badge badge-med">MED</span></td><td class="num"><span class="badge badge-low">LOW</span></td><td class="num"><span class="badge badge-tw">TAILWIND</span></td>
+        <td class="sens-note">Pharma with stable demand and pricing power; GLP-1 pipeline drives structural growth</td>
+    </tr>
+    <tr>
+        <td class="tk">TLT</td><td>ISHARES 20+ YR BOND ETF</td>
+        <td class="num accent">3.4%</td><td class="num">$17,000</td>
+        <td class="num"><span class="neg">-6.40%</span></td>
+        <td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-low">LOW</span></td><td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-hw">HEADWIND</span></td>
+        <td class="sens-note">Long-duration bonds highly sensitive to rate moves; inflation erodes fixed coupon value</td>
+    </tr>
+    <tr>
+        <td class="tk">META</td><td>META PLATFORMS INC</td>
+        <td class="num accent">3.0%</td><td class="num">$15,000</td>
+        <td class="num"><span class="pos">+38.90%</span></td>
+        <td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-low">LOW</span></td><td class="num"><span class="badge badge-hw">HEADWIND</span></td>
+        <td class="sens-note">Digital ad platform with high growth multiple; ~50% revenue outside US creates significant FX drag</td>
+    </tr>
+    <tr>
+        <td class="tk">GOOGL</td><td>ALPHABET INC CL A</td>
+        <td class="num accent">2.8%</td><td class="num">$14,000</td>
+        <td class="num"><span class="pos">+28.10%</span></td>
+        <td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-low">LOW</span></td><td class="num"><span class="badge badge-n">NEUTRAL</span></td>
+        <td class="sens-note">Search/cloud giant; rate-sensitive growth multiple with heavy international revenue exposure</td>
+    </tr>
+    <tr>
+        <td class="tk">BRK.B</td><td>BERKSHIRE HATHAWAY CL B</td>
+        <td class="num accent">2.5%</td><td class="num">$12,500</td>
+        <td class="num"><span class="pos">+11.30%</span></td>
+        <td class="num"><span class="badge badge-low">LOW</span></td><td class="num"><span class="badge badge-low">LOW</span></td><td class="num"><span class="badge badge-med">MED</span></td><td class="num"><span class="badge badge-tw">TAILWIND</span></td>
+        <td class="sens-note">Diversified conglomerate with insurance float that benefits from higher rates; defensive value profile</td>
+    </tr>
+    <tr>
+        <td class="tk">V</td><td>VISA INC CLASS A</td>
+        <td class="num accent">2.2%</td><td class="num">$11,000</td>
+        <td class="num"><span class="pos">+14.60%</span></td>
+        <td class="num"><span class="badge badge-med">MED</span></td><td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-med">MED</span></td><td class="num"><span class="badge badge-n">NEUTRAL</span></td>
+        <td class="sens-note">Global payments network with significant cross-border fee exposure; strong dollar reduces international volumes</td>
+    </tr>
+    <tr>
+        <td class="tk">HD</td><td>HOME DEPOT INC</td>
+        <td class="num accent">1.9%</td><td class="num">$9,500</td>
+        <td class="num"><span class="neg">-8.20%</span></td>
+        <td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-low">LOW</span></td><td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-hw">HEADWIND</span></td>
+        <td class="sens-note">Home improvement retail directly hurt by rate-driven housing slowdown; inflation raises input costs</td>
+    </tr>
+    <tr>
+        <td class="tk">UNH</td><td>UNITEDHEALTH GROUP INC</td>
+        <td class="num accent">1.7%</td><td class="num">$8,500</td>
+        <td class="num"><span class="pos">+6.40%</span></td>
+        <td class="num"><span class="badge badge-low">LOW</span></td><td class="num"><span class="badge badge-low">LOW</span></td><td class="num"><span class="badge badge-med">MED</span></td><td class="num"><span class="badge badge-n">NEUTRAL</span></td>
+        <td class="sens-note">Managed care with stable demand; medical cost inflation is key risk, limited FX exposure</td>
+    </tr>
+    <tr>
+        <td class="tk">CAT</td><td>CATERPILLAR INC</td>
+        <td class="num accent">1.5%</td><td class="num">$7,500</td>
+        <td class="num"><span class="pos">+22.50%</span></td>
+        <td class="num"><span class="badge badge-med">MED</span></td><td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-tw">TAILWIND</span></td>
+        <td class="sens-note">Heavy equipment with global revenue; infrastructure spending tailwind, inflation pricing power</td>
+    </tr>
+    <tr>
+        <td class="tk">NEE</td><td>NEXTERA ENERGY INC</td>
+        <td class="num accent">1.4%</td><td class="num">$7,000</td>
+        <td class="num"><span class="neg">-12.30%</span></td>
+        <td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-low">LOW</span></td><td class="num"><span class="badge badge-med">MED</span></td><td class="num"><span class="badge badge-hw">HEADWIND</span></td>
+        <td class="sens-note">Utility with high debt load; rate hikes increase financing costs significantly</td>
+    </tr>
+    <tr>
+        <td class="tk">PLD</td><td>PROLOGIS INC REIT</td>
+        <td class="num accent">1.2%</td><td class="num">$6,000</td>
+        <td class="num"><span class="neg">-15.80%</span></td>
+        <td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-med">MED</span></td><td class="num"><span class="badge badge-med">MED</span></td><td class="num"><span class="badge badge-hw">HEADWIND</span></td>
+        <td class="sens-note">Industrial REIT heavily rate-sensitive; higher rates increase cap rates and pressure valuations</td>
+    </tr>
+    <tr>
+        <td class="tk">CVX</td><td>CHEVRON CORP</td>
+        <td class="num accent">1.1%</td><td class="num">$5,500</td>
+        <td class="num"><span class="pos">+5.10%</span></td>
+        <td class="num"><span class="badge badge-low">LOW</span></td><td class="num"><span class="badge badge-med">MED</span></td><td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-tw">TAILWIND</span></td>
+        <td class="sens-note">Integrated energy benefits from oil inflation; dollar-denominated commodity pricing is a partial hedge</td>
+    </tr>
+    <tr>
+        <td class="tk">CRM</td><td>SALESFORCE INC</td>
+        <td class="num accent">1.0%</td><td class="num">$5,000</td>
+        <td class="num"><span class="pos">+9.80%</span></td>
+        <td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-low">LOW</span></td><td class="num"><span class="badge badge-n">NEUTRAL</span></td>
+        <td class="sens-note">Enterprise SaaS with high multiple; significant international revenues create FX translation drag</td>
+    </tr>
+    <tr>
+        <td class="tk">COST</td><td>COSTCO WHOLESALE CORP</td>
+        <td class="num accent">0.9%</td><td class="num">$4,500</td>
+        <td class="num"><span class="pos">+32.10%</span></td>
+        <td class="num"><span class="badge badge-med">MED</span></td><td class="num"><span class="badge badge-low">LOW</span></td><td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-tw">TAILWIND</span></td>
+        <td class="sens-note">Defensive retail with pricing power; membership model and bulk buying provides inflation protection</td>
+    </tr>
+    <tr>
+        <td class="tk">TSLA</td><td>TESLA INC</td>
+        <td class="num accent">0.8%</td><td class="num">$4,000</td>
+        <td class="num"><span class="neg">-24.50%</span></td>
+        <td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-med">MED</span></td><td class="num"><span class="badge badge-hw">HEADWIND</span></td>
+        <td class="sens-note">EV maker with extreme valuation multiple; China revenue creates significant CNY/USD exposure</td>
+    </tr>
+    <tr>
+        <td class="tk">BA</td><td>BOEING CO</td>
+        <td class="num accent">0.7%</td><td class="num">$3,500</td>
+        <td class="num"><span class="neg">-31.20%</span></td>
+        <td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-hw">HEADWIND</span></td>
+        <td class="sens-note">Aerospace under operational stress; high debt load very rate-sensitive, global contracts add FX complexity</td>
+    </tr>
+    <tr>
+        <td class="tk">DIS</td><td>WALT DISNEY CO</td>
+        <td class="num accent">0.6%</td><td class="num">$3,000</td>
+        <td class="num"><span class="neg">-9.70%</span></td>
+        <td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-med">MED</span></td><td class="num"><span class="badge badge-n">NEUTRAL</span></td>
+        <td class="sens-note">Media/entertainment with parks business; streaming pivot adds rate-sensitive growth premium</td>
+    </tr>
+    <tr>
+        <td class="tk">IBIT</td><td>ISHARES BITCOIN TRUST ETF</td>
+        <td class="num accent">0.5%</td><td class="num">$2,500</td>
+        <td class="num"><span class="neg">-18.40%</span></td>
+        <td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-low">LOW</span></td><td class="num"><span class="badge badge-hw">HEADWIND</span></td>
+        <td class="sens-note">Bitcoin ETF with high rate and dollar sensitivity; risk-off environment drives significant volatility</td>
+    </tr>
+    <tr>
+        <td class="tk">WM</td><td>WASTE MANAGEMENT INC</td>
+        <td class="num accent">0.5%</td><td class="num">$2,500</td>
+        <td class="num"><span class="pos">+18.30%</span></td>
+        <td class="num"><span class="badge badge-med">MED</span></td><td class="num"><span class="badge badge-low">LOW</span></td><td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-tw">TAILWIND</span></td>
+        <td class="sens-note">Defensive infrastructure with pricing power; inflation pass-through via CPI-linked contracts</td>
+    </tr>
+    <tr>
+        <td class="tk">PFE</td><td>PFIZER INC</td>
+        <td class="num accent">0.4%</td><td class="num">$2,000</td>
+        <td class="num"><span class="neg">-42.10%</span></td>
+        <td class="num"><span class="badge badge-med">MED</span></td><td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-low">LOW</span></td><td class="num"><span class="badge badge-hw">HEADWIND</span></td>
+        <td class="sens-note">Post-COVID revenue cliff; significant international revenue creates USD headwind</td>
+    </tr>
+    <tr>
+        <td class="tk">MU</td><td>MICRON TECHNOLOGY INC</td>
+        <td class="num accent">0.4%</td><td class="num">$2,000</td>
+        <td class="num"><span class="pos">+28.70%</span></td>
+        <td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-low">LOW</span></td><td class="num"><span class="badge badge-n">NEUTRAL</span></td>
+        <td class="sens-note">Memory chip with high cyclical sensitivity; significant Asia revenue exposure to dollar strength</td>
+    </tr>
+    <tr>
+        <td class="tk">AMT</td><td>AMERICAN TOWER REIT</td>
+        <td class="num accent">0.3%</td><td class="num">$1,500</td>
+        <td class="num"><span class="neg">-19.60%</span></td>
+        <td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-med">MED</span></td><td class="num"><span class="badge badge-hw">HEADWIND</span></td>
+        <td class="sens-note">Cell tower REIT with heavy debt load; rate hikes increase refinancing costs, significant EM exposure</td>
+    </tr>
+    <tr>
+        <td class="tk">KO</td><td>COCA-COLA CO</td>
+        <td class="num accent">0.3%</td><td class="num">$1,500</td>
+        <td class="num"><span class="pos">+7.20%</span></td>
+        <td class="num"><span class="badge badge-low">LOW</span></td><td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-med">MED</span></td><td class="num"><span class="badge badge-n">NEUTRAL</span></td>
+        <td class="sens-note">Defensive consumer staple; ~65% international revenue makes it very sensitive to dollar strength</td>
+    </tr>
+    <tr>
+        <td class="tk">MMM</td><td>3M CO</td>
+        <td class="num accent">0.2%</td><td class="num">$1,000</td>
+        <td class="num"><span class="neg">-5.40%</span></td>
+        <td class="num"><span class="badge badge-med">MED</span></td><td class="num"><span class="badge badge-high">HIGH</span></td><td class="num"><span class="badge badge-med">MED</span></td><td class="num"><span class="badge badge-n">NEUTRAL</span></td>
+        <td class="sens-note">Diversified industrial with majority international sales; dollar strength consistently pressures results</td>
+    </tr>
+</tbody></table>
+    <div class="section-label">Sector Concentration</div>
+    <table class="narrow"><thead><tr>
+    <th>Sector</th><th>Weight</th><th>Market Value</th>
+</tr></thead><tbody>
+<tr><td>Technology</td><td class="num accent">28.3%</td><td class="num">$141,500</td></tr>
+<tr><td>Financials</td><td class="num accent">18.1%</td><td class="num">$90,500</td></tr>
+<tr><td>Index Funds</td><td class="num accent">17.2%</td><td class="num">$86,000</td></tr>
+<tr><td>Energy</td><td class="num accent">10.1%</td><td class="num">$50,500</td></tr>
+<tr><td>Consumer</td><td class="num accent">9.7%</td><td class="num">$48,500</td></tr>
+<tr><td>Healthcare</td><td class="num accent">5.5%</td><td class="num">$27,500</td></tr>
+<tr><td>Industrials</td><td class="num accent">4.5%</td><td class="num">$22,500</td></tr>
+<tr><td>Real Estate</td><td class="num accent">1.5%</td><td class="num">$7,500</td></tr>
+<tr><td>Commodities</td><td class="num accent">4.2%</td><td class="num">$21,000</td></tr>
+<tr><td>Crypto</td><td class="num accent">1.0%</td><td class="num">$5,000</td></tr>
+</tbody></table>
+    <div class="section-label">Aggregate Macro Exposure</div>
+    <ul class="signals">
+      <li><strong>Rate-sensitive:</strong> 20/35 HIGH &mdash; portfolio heavily exposed to rate moves</li>
+      <li><strong>Dollar-sensitive:</strong> 12/35 HIGH &mdash; significant USD/FX exposure across holdings</li>
+      <li><strong>Inflation-sensitive:</strong> 8/35 HIGH &mdash; positions with direct inflation linkage</li>
+      <li><strong>Macro Signal:</strong> 12 Tailwind, 13 Neutral, 10 Headwind</li>
+      <li class="warn">No fixed income allocation | TLT +3.5% YTD</li>
+    </ul>
+  </div>
+</div>
+
+<!-- 3. RATES -->
+<div class="card" id="rates">
+  <div class="card-header" onclick="toggle(this)">
+    <h2>Interest Rates &amp; Fixed Income</h2><span class="chevron">&#9660;</span>
+  </div>
+  <div class="card-body">
+    <table><thead><tr>
+        <th>Ticker</th><th>Name</th><th>Price</th>
+        <th>1D%</th><th>1W%</th><th>1M%</th><th>YTD%</th>
+    </tr></thead><tbody><tr>
+            <td class="tk">TLT</td>
+            <td>20+ Year Treasury (long duration)</td>
+            <td class="num">89.72</td>
+            <td class="num"><span class="pos">+0.55%</span></td>
+            <td class="num"><span class="pos">+2.49%</span></td>
+            <td class="num"><span class="pos">+1.96%</span></td>
+            <td class="num"><span class="pos">+3.49%</span></td>
+        </tr><tr>
+            <td class="tk">BND</td>
+            <td>Total Bond Market (aggregate)</td>
+            <td class="num">74.88</td>
+            <td class="num"><span class="pos">+0.29%</span></td>
+            <td class="num"><span class="pos">+0.88%</span></td>
+            <td class="num"><span class="pos">+0.94%</span></td>
+            <td class="num"><span class="pos">+1.47%</span></td>
+        </tr><tr>
+            <td class="tk">LQD</td>
+            <td>Investment Grade Corporate</td>
+            <td class="num">111.59</td>
+            <td class="num"><span class="pos">+0.33%</span></td>
+            <td class="num"><span class="pos">+0.93%</span></td>
+            <td class="num"><span class="pos">+0.88%</span></td>
+            <td class="num"><span class="pos">+1.67%</span></td>
+        </tr><tr>
+            <td class="tk">HYG</td>
+            <td>High Yield Corporate (junk)</td>
+            <td class="num">80.85</td>
+            <td class="num"><span class="pos">+0.07%</span></td>
+            <td class="num"><span class="pos">+0.05%</span></td>
+            <td class="num"><span class="pos">+0.26%</span></td>
+            <td class="num"><span class="pos">+0.72%</span></td>
+        </tr></tbody></table>
+    <div class="section-label">Rate Signals</div>
+    <ul class="signals">
+      <li><strong>Rate-sensitive:</strong> 20/35 HIGH &mdash; portfolio heavily exposed to rate moves</li>
+      <li><strong>Dollar-sensitive:</strong> 12/35 HIGH &mdash; significant USD/FX exposure across holdings</li>
+      <li><strong>Inflation-sensitive:</strong> 8/35 HIGH &mdash; positions with direct inflation linkage</li>
+      <li><strong>Macro Signal:</strong> 12 Tailwind, 13 Neutral, 10 Headwind</li>
+      <li class="warn">No fixed income allocation | TLT +3.5% YTD</li>
+    </ul>
+  </div>
+</div>
+
+<!-- 4. INFLATION -->
+<div class="card" id="inflation">
+  <div class="card-header" onclick="toggle(this)">
+    <h2>Inflation Indicators</h2><span class="chevron">&#9660;</span>
+  </div>
+  <div class="card-body">
+    <table><thead><tr>
+        <th>Ticker</th><th>Name</th><th>Price</th>
+        <th>1D%</th><th>1W%</th><th>1M%</th><th>YTD%</th>
+    </tr></thead><tbody><tr>
+            <td class="tk">GLD</td>
+            <td>Gold (inflation / safe-haven hedge)</td>
+            <td class="num">462.62</td>
+            <td class="num"><span class="pos">+2.49%</span></td>
+            <td class="num"><span class="pos">+1.57%</span></td>
+            <td class="num"><span class="pos">+8.61%</span></td>
+            <td class="num"><span class="pos">+16.15%</span></td>
+        </tr><tr>
+            <td class="tk">SLV</td>
+            <td>Silver (industrial + inflation)</td>
+            <td class="num">69.72</td>
+            <td class="num"><span class="pos">+2.94%</span></td>
+            <td class="num"><span class="neg">-0.67%</span></td>
+            <td class="num"><span class="neg">-17.55%</span></td>
+            <td class="num"><span class="pos">+6.04%</span></td>
+        </tr><tr>
+            <td class="tk">USO</td>
+            <td>Crude Oil (input cost pressure)</td>
+            <td class="num">76.22</td>
+            <td class="num"><span class="neg">-0.21%</span></td>
+            <td class="num"><span class="neg">-1.00%</span></td>
+            <td class="num"><span class="pos">+4.97%</span></td>
+            <td class="num"><span class="pos">+10.53%</span></td>
+        </tr><tr>
+            <td class="tk">CPER</td>
+            <td>Copper (economic activity + inflation)</td>
+            <td class="num">35.56</td>
+            <td class="num"><span class="pos">+0.14%</span></td>
+            <td class="num"><span class="neg">-1.88%</span></td>
+            <td class="num"><span class="neg">-5.17%</span></td>
+            <td class="num"><span class="pos">+1.66%</span></td>
+        </tr></tbody></table>
+    <div class="section-label">Inflation Regime</div>
+    <div class="regime-badge">INFLATIONARY PRESSURE &mdash; commodities broadly rising</div>
+<ul class="signals">
+      <li><strong>Rate-sensitive:</strong> 20/35 HIGH &mdash; portfolio heavily exposed to rate moves</li>
+      <li><strong>Dollar-sensitive:</strong> 12/35 HIGH &mdash; significant USD/FX exposure across holdings</li>
+      <li><strong>Inflation-sensitive:</strong> 8/35 HIGH &mdash; positions with direct inflation linkage</li>
+      <li><strong>Macro Signal:</strong> 12 Tailwind, 13 Neutral, 10 Headwind</li>
+      <li class="warn">No fixed income allocation | TLT +3.5% YTD</li>
+    </ul>
+  </div>
+</div>
+
+<!-- 5. CURRENCIES -->
+<div class="card" id="currencies">
+  <div class="card-header" onclick="toggle(this)">
+    <h2>Currency Markets</h2><span class="chevron">&#9660;</span>
+  </div>
+  <div class="card-body">
+    <table><thead><tr>
+        <th>Ticker</th><th>Name</th><th>Price</th>
+        <th>1D%</th><th>1W%</th><th>1M%</th><th>YTD%</th>
+    </tr></thead><tbody><tr>
+            <td class="tk">DXY</td>
+            <td>US Dollar Index (DXY)</td>
+            <td class="num">96.88</td>
+            <td class="num"><span class="neg">-0.05%</span></td>
+            <td class="num"><span class="neg">-0.77%</span></td>
+            <td class="num"><span class="neg">-2.27%</span></td>
+            <td class="num"><span class="neg">-1.56%</span></td>
+        </tr><tr>
+            <td class="tk">EURUSD=X</td>
+            <td>Euro / US Dollar</td>
+            <td class="num">1.19</td>
+            <td class="num"><span class="neg">-0.11%</span></td>
+            <td class="num"><span class="pos">+0.63%</span></td>
+            <td class="num"><span class="pos">+2.01%</span></td>
+            <td class="num"><span class="pos">+1.07%</span></td>
+        </tr><tr>
+            <td class="tk">JPYUSD=X</td>
+            <td>Japanese Yen / US Dollar</td>
+            <td class="num">0.01</td>
+            <td class="num"><span class="pos">+0.79%</span></td>
+            <td class="num"><span class="pos">+2.38%</span></td>
+            <td class="num"><span class="pos">+3.86%</span></td>
+            <td class="num"><span class="pos">+2.26%</span></td>
+        </tr><tr>
+            <td class="tk">GBPUSD=X</td>
+            <td>British Pound / US Dollar</td>
+            <td class="num">1.36</td>
+            <td class="num"><span class="neg">-0.08%</span></td>
+            <td class="num"><span class="neg">-0.15%</span></td>
+            <td class="num"><span class="pos">+1.47%</span></td>
+            <td class="num"><span class="pos">+1.12%</span></td>
+        </tr></tbody></table>
+    <div class="section-label">FX Impact on Portfolio</div>
+    <div class="regime-badge">USD WEAKENING (-1.6% YTD)</div>
+<ul class="signals">
+      <li><strong>Rate-sensitive:</strong> 20/35 HIGH &mdash; portfolio heavily exposed to rate moves</li>
+      <li><strong>Dollar-sensitive:</strong> 12/35 HIGH &mdash; significant USD/FX exposure across holdings</li>
+      <li><strong>Inflation-sensitive:</strong> 8/35 HIGH &mdash; positions with direct inflation linkage</li>
+      <li><strong>Macro Signal:</strong> 12 Tailwind, 13 Neutral, 10 Headwind</li>
+      <li class="warn">No fixed income allocation | TLT +3.5% YTD</li>
+    </ul>
+  </div>
+</div>
+
+<!-- 6. COMMODITIES -->
+<div class="card" id="commodities">
+  <div class="card-header" onclick="toggle(this)">
+    <h2>Commodities</h2><span class="chevron">&#9660;</span>
+  </div>
+  <div class="card-body">
+    <table><thead><tr>
+        <th>Ticker</th><th>Name</th><th>Price</th>
+        <th>1D%</th><th>1W%</th><th>1M%</th><th>YTD%</th>
+    </tr></thead><tbody><tr>
+            <td class="tk">GLD</td>
+            <td>SPDR Gold Shares</td>
+            <td class="num">462.62</td>
+            <td class="num"><span class="pos">+2.49%</span></td>
+            <td class="num"><span class="pos">+1.57%</span></td>
+            <td class="num"><span class="pos">+8.61%</span></td>
+            <td class="num"><span class="pos">+16.15%</span></td>
+        </tr><tr>
+            <td class="tk">SLV</td>
+            <td>iShares Silver Trust</td>
+            <td class="num">69.72</td>
+            <td class="num"><span class="pos">+2.94%</span></td>
+            <td class="num"><span class="neg">-0.67%</span></td>
+            <td class="num"><span class="neg">-17.55%</span></td>
+            <td class="num"><span class="pos">+6.04%</span></td>
+        </tr><tr>
+            <td class="tk">USO</td>
+            <td>United States Oil Fund</td>
+            <td class="num">76.22</td>
+            <td class="num"><span class="neg">-0.21%</span></td>
+            <td class="num"><span class="neg">-1.00%</span></td>
+            <td class="num"><span class="pos">+4.97%</span></td>
+            <td class="num"><span class="pos">+10.53%</span></td>
+        </tr><tr>
+            <td class="tk">CPER</td>
+            <td>United States Copper Index</td>
+            <td class="num">35.56</td>
+            <td class="num"><span class="pos">+0.14%</span></td>
+            <td class="num"><span class="neg">-1.88%</span></td>
+            <td class="num"><span class="neg">-5.17%</span></td>
+            <td class="num"><span class="pos">+1.66%</span></td>
+        </tr></tbody></table>
+    <div class="section-label">Commodity Signals</div>
+    <ul class="signals">
+      <li><strong>Rate-sensitive:</strong> 20/35 HIGH &mdash; portfolio heavily exposed to rate moves</li>
+      <li><strong>Dollar-sensitive:</strong> 12/35 HIGH &mdash; significant USD/FX exposure across holdings</li>
+      <li><strong>Inflation-sensitive:</strong> 8/35 HIGH &mdash; positions with direct inflation linkage</li>
+      <li><strong>Macro Signal:</strong> 12 Tailwind, 13 Neutral, 10 Headwind</li>
+      <li class="warn">No fixed income allocation | TLT +3.5% YTD</li>
+    </ul>
+  </div>
+</div>
+
+<!-- 7. ECONOMIC GROWTH -->
+<div class="card" id="growth">
+  <div class="card-header" onclick="toggle(this)">
+    <h2>Economic Growth Indicators</h2><span class="chevron">&#9660;</span>
+  </div>
+  <div class="card-body">
+    <div class="section-label">US Equity Markets</div>
+    <table><thead><tr>
+        <th>Ticker</th><th>Name</th><th>Price</th>
+        <th>1D%</th><th>1W%</th><th>1M%</th><th>YTD%</th>
+    </tr></thead><tbody><tr>
+            <td class="tk">SPY</td>
+            <td>S&amp;P 500 (broad economy)</td>
+            <td class="num">681.75</td>
+            <td class="num"><span class="pos">+0.07%</span></td>
+            <td class="num"><span class="neg">-1.28%</span></td>
+            <td class="num"><span class="neg">-1.25%</span></td>
+            <td class="num"><span class="neg">-0.21%</span></td>
+        </tr><tr>
+            <td class="tk">QQQ</td>
+            <td>Nasdaq 100 (innovation/tech)</td>
+            <td class="num">601.92</td>
+            <td class="num"><span class="pos">+0.21%</span></td>
+            <td class="num"><span class="neg">-1.27%</span></td>
+            <td class="num"><span class="neg">-2.85%</span></td>
+            <td class="num"><span class="neg">-1.83%</span></td>
+        </tr><tr>
+            <td class="tk">IWM</td>
+            <td>Russell 2000 (domestic small caps)</td>
+            <td class="num">262.96</td>
+            <td class="num"><span class="pos">+1.32%</span></td>
+            <td class="num"><span class="neg">-0.78%</span></td>
+            <td class="num"><span class="neg">-0.09%</span></td>
+            <td class="num"><span class="pos">+5.70%</span></td>
+        </tr><tr>
+            <td class="tk">DIA</td>
+            <td>Dow Jones (blue chip cyclicals)</td>
+            <td class="num">495.28</td>
+            <td class="num"><span class="pos">+0.12%</span></td>
+            <td class="num"><span class="neg">-1.15%</span></td>
+            <td class="num"><span class="pos">+0.79%</span></td>
+            <td class="num"><span class="pos">+2.45%</span></td>
+        </tr></tbody></table>
+    <div class="section-label">International Markets</div>
+    <table><thead><tr>
+        <th>Ticker</th><th>Name</th><th>Price</th>
+        <th>1D%</th><th>1W%</th><th>1M%</th><th>YTD%</th>
+    </tr></thead><tbody><tr>
+            <td class="tk">EEM</td>
+            <td>Emerging Markets (China, India, Brazil)</td>
+            <td class="num">61.12</td>
+            <td class="num"><span class="pos">+0.43%</span></td>
+            <td class="num"><span class="pos">+1.75%</span></td>
+            <td class="num"><span class="pos">+5.84%</span></td>
+            <td class="num"><span class="pos">+8.68%</span></td>
+        </tr><tr>
+            <td class="tk">EWJ</td>
+            <td>Japan (export economy)</td>
+            <td class="num">93.85</td>
+            <td class="num"><span class="pos">+0.51%</span></td>
+            <td class="num"><span class="pos">+4.98%</span></td>
+            <td class="num"><span class="pos">+10.36%</span></td>
+            <td class="num"><span class="pos">+15.39%</span></td>
+        </tr><tr>
+            <td class="tk">EWG</td>
+            <td>Germany (European industrial)</td>
+            <td class="num">43.97</td>
+            <td class="num"><span class="pos">+0.02%</span></td>
+            <td class="num"><span class="pos">+1.01%</span></td>
+            <td class="num"><span class="pos">+1.10%</span></td>
+            <td class="num"><span class="pos">+3.31%</span></td>
+        </tr><tr>
+            <td class="tk">EWU</td>
+            <td>United Kingdom (services economy)</td>
+            <td class="num">47.25</td>
+            <td class="num"><span class="pos">+0.51%</span></td>
+            <td class="num"><span class="pos">+0.75%</span></td>
+            <td class="num"><span class="pos">+4.35%</span></td>
+            <td class="num"><span class="pos">+6.28%</span></td>
+        </tr></tbody></table>
+    <div class="section-label">Growth Regime</div>
+    <div class="regime-badge">EXPANSION &mdash; small caps leading, copper rising</div>
+<ul class="signals">
+      <li><strong>Rate-sensitive:</strong> 20/35 HIGH &mdash; portfolio heavily exposed to rate moves</li>
+      <li><strong>Dollar-sensitive:</strong> 12/35 HIGH &mdash; significant USD/FX exposure across holdings</li>
+      <li><strong>Inflation-sensitive:</strong> 8/35 HIGH &mdash; positions with direct inflation linkage</li>
+      <li><strong>Macro Signal:</strong> 12 Tailwind, 13 Neutral, 10 Headwind</li>
+      <li class="warn">No fixed income allocation | TLT +3.5% YTD</li>
+    </ul>
+  </div>
+</div>
+
+<!-- 8. CREDIT & DEBT -->
+<div class="card" id="credit">
+  <div class="card-header" onclick="toggle(this)">
+    <h2>Credit &amp; Debt Markets</h2><span class="chevron">&#9660;</span>
+  </div>
+  <div class="card-body">
+    <table><thead><tr>
+        <th>Ticker</th><th>Name</th><th>Price</th>
+        <th>1D%</th><th>1W%</th><th>1M%</th><th>YTD%</th>
+    </tr></thead><tbody><tr>
+            <td class="tk">HYG</td>
+            <td>High Yield Corporate (junk bonds)</td>
+            <td class="num">80.85</td>
+            <td class="num"><span class="pos">+0.07%</span></td>
+            <td class="num"><span class="pos">+0.05%</span></td>
+            <td class="num"><span class="pos">+0.26%</span></td>
+            <td class="num"><span class="pos">+0.72%</span></td>
+        </tr><tr>
+            <td class="tk">LQD</td>
+            <td>Investment Grade Corporate</td>
+            <td class="num">111.59</td>
+            <td class="num"><span class="pos">+0.33%</span></td>
+            <td class="num"><span class="pos">+0.93%</span></td>
+            <td class="num"><span class="pos">+0.88%</span></td>
+            <td class="num"><span class="pos">+1.67%</span></td>
+        </tr><tr>
+            <td class="tk">TLT</td>
+            <td>20+ Year Treasury (risk-free)</td>
+            <td class="num">89.72</td>
+            <td class="num"><span class="pos">+0.55%</span></td>
+            <td class="num"><span class="pos">+2.49%</span></td>
+            <td class="num"><span class="pos">+1.96%</span></td>
+            <td class="num"><span class="pos">+3.49%</span></td>
+        </tr><tr>
+            <td class="tk">BND</td>
+            <td>Total Bond Market (aggregate)</td>
+            <td class="num">74.88</td>
+            <td class="num"><span class="pos">+0.29%</span></td>
+            <td class="num"><span class="pos">+0.88%</span></td>
+            <td class="num"><span class="pos">+0.94%</span></td>
+            <td class="num"><span class="pos">+1.47%</span></td>
+        </tr></tbody></table>
+    <div class="section-label">Credit Spread Analysis</div>
+    <table class="narrow"><thead><tr><th>Indicator</th><th>Value</th><th>Signal</th></tr></thead><tbody><tr><td class="tk">HYG vs TLT spread</td><td class="num">-2.77pp</td><td>WIDENING (risk-off)</td></tr><tr><td class="tk">HYG (junk) YTD</td><td class="num">+0.72%</td><td>Appetite intact</td></tr><tr><td class="tk">LQD (IG) YTD</td><td class="num">+1.67%</td><td>IG stable</td></tr><tr><td class="tk">TLT (treasuries)</td><td class="num">+3.49%</td><td>Flight to safety</td></tr></tbody></table>
+    <div class="regime-badge">Credit Spreads WIDENING (risk-off)</div>
+<ul class="signals">
+      <li><strong>Rate-sensitive:</strong> 20/35 HIGH &mdash; portfolio heavily exposed to rate moves</li>
+      <li><strong>Dollar-sensitive:</strong> 12/35 HIGH &mdash; significant USD/FX exposure across holdings</li>
+      <li><strong>Inflation-sensitive:</strong> 8/35 HIGH &mdash; positions with direct inflation linkage</li>
+      <li><strong>Macro Signal:</strong> 12 Tailwind, 13 Neutral, 10 Headwind</li>
+      <li class="warn">No fixed income allocation | TLT +3.5% YTD</li>
+    </ul>
+  </div>
+</div>
+
+<!-- 9. SECTOR HEATMAP -->
+<div class="card" id="sectors">
+  <div class="card-header" onclick="toggle(this)">
+    <h2>Sector Heatmap</h2><span class="chevron">&#9660;</span>
+  </div>
+  <div class="card-body">
+    <div class="section-label">SPDR Sectors (ranked by YTD)</div>
+    <table><thead><tr>
+    <th>ETF</th><th>Sector</th><th>Price</th>
+    <th>1D%</th><th>1W%</th><th>1M%</th><th>YTD%</th>
+</tr></thead><tbody><tr>
+        <td class="tk">XLE</td><td>Energy</td>
+        <td class="num">54.35</td>
+        <td class="num"><span class="pos">+0.69%</span></td>
+        <td class="num"><span class="pos">+2.07%</span></td>
+        <td class="num"><span class="pos">+13.09%</span></td>
+        <td class="num"><span class="pos">+19.06%</span></td>
+    </tr><tr>
+        <td class="tk">XLB</td><td>Materials</td>
+        <td class="num">53.31</td>
+        <td class="num"><span class="pos">+0.91%</span></td>
+        <td class="num"><span class="pos">+3.49%</span></td>
+        <td class="num"><span class="pos">+9.35%</span></td>
+        <td class="num"><span class="pos">+15.59%</span></td>
+    </tr><tr>
+        <td class="tk">XLP</td><td>Cons. Staples</td>
+        <td class="num">89.51</td>
+        <td class="num"><span class="pos">+0.34%</span></td>
+        <td class="num"><span class="pos">+1.79%</span></td>
+        <td class="num"><span class="pos">+8.85%</span></td>
+        <td class="num"><span class="pos">+15.21%</span></td>
+    </tr><tr>
+        <td class="tk">XLI</td><td>Industrials</td>
+        <td class="num">174.17</td>
+        <td class="num"><span class="pos">+0.82%</span></td>
+        <td class="num"><span class="pos">+0.57%</span></td>
+        <td class="num"><span class="pos">+6.03%</span></td>
+        <td class="num"><span class="pos">+10.25%</span></td>
+    </tr><tr>
+        <td class="tk">XLRE</td><td>Real Estate</td>
+        <td class="num">43.50</td>
+        <td class="num"><span class="pos">+1.47%</span></td>
+        <td class="num"><span class="pos">+3.60%</span></td>
+        <td class="num"><span class="pos">+5.10%</span></td>
+        <td class="num"><span class="pos">+7.73%</span></td>
+    </tr><tr>
+        <td class="tk">XLU</td><td>Utilities</td>
+        <td class="num">46.50</td>
+        <td class="num"><span class="pos">+2.76%</span></td>
+        <td class="num"><span class="pos">+7.27%</span></td>
+        <td class="num"><span class="pos">+7.71%</span></td>
+        <td class="num"><span class="pos">+7.69%</span></td>
+    </tr><tr>
+        <td class="tk">XLV</td><td>Healthcare</td>
+        <td class="num">157.67</td>
+        <td class="num"><span class="pos">+1.07%</span></td>
+        <td class="num"><span class="neg">-0.03%</span></td>
+        <td class="num"><span class="neg">-0.12%</span></td>
+        <td class="num"><span class="pos">+1.39%</span></td>
+    </tr><tr>
+        <td class="tk">XLY</td><td>Cons. Disc.</td>
+        <td class="num">116.18</td>
+        <td class="num"><span class="pos">+0.04%</span></td>
+        <td class="num"><span class="neg">-1.53%</span></td>
+        <td class="num"><span class="neg">-4.97%</span></td>
+        <td class="num"><span class="neg">-1.83%</span></td>
+    </tr><tr>
+        <td class="tk">XLC</td><td>Comm. Svc</td>
+        <td class="num">114.58</td>
+        <td class="num"><span class="neg">-0.05%</span></td>
+        <td class="num"><span class="neg">-1.02%</span></td>
+        <td class="num"><span class="neg">-1.77%</span></td>
+        <td class="num"><span class="neg">-1.98%</span></td>
+    </tr><tr>
+        <td class="tk">XLK</td><td>Technology</td>
+        <td class="num">139.56</td>
+        <td class="num"><span class="pos">+0.25%</span></td>
+        <td class="num"><span class="neg">-1.11%</span></td>
+        <td class="num"><span class="neg">-3.55%</span></td>
+        <td class="num"><span class="neg">-3.28%</span></td>
+    </tr><tr>
+        <td class="tk">XLF</td><td>Financials</td>
+        <td class="num">51.65</td>
+        <td class="num"><span class="neg">-0.08%</span></td>
+        <td class="num"><span class="neg">-4.81%</span></td>
+        <td class="num"><span class="neg">-4.62%</span></td>
+        <td class="num"><span class="neg">-5.97%</span></td>
+    </tr></tbody></table>
+    <div class="section-label">Your Portfolio Sector Weights</div>
+    <table class="narrow"><thead><tr>
+    <th>Sector</th><th>Weight</th><th>Market Value</th>
+</tr></thead><tbody>
+<tr><td>Technology</td><td class="num accent">24.9%</td><td class="num">$309,727</td></tr>
+<tr><td>Financials</td><td class="num accent">22.2%</td><td class="num">$275,574</td></tr>
+<tr><td>Industrials</td><td class="num accent">18.7%</td><td class="num">$232,519</td></tr>
+<tr><td>Consumer</td><td class="num accent">10.6%</td><td class="num">$131,505</td></tr>
+<tr><td>Index Funds</td><td class="num accent">9.8%</td><td class="num">$121,908</td></tr>
+<tr><td>Energy</td><td class="num accent">7.1%</td><td class="num">$87,664</td></tr>
+<tr><td>Healthcare</td><td class="num accent">1.2%</td><td class="num">$14,470</td></tr>
+</tbody></table>
+  </div>
+</div>
+
+<!-- 10. MARKET PULSE -->
+<div class="card" id="pulse">
+  <div class="card-header" onclick="toggle(this)">
+    <h2>Market Pulse</h2><span class="chevron">&#9660;</span>
+  </div>
+  <div class="card-body">
+    <div class="section-label">US Indices</div>
+    <table><thead><tr>
+        <th>Ticker</th><th>Name</th><th>Price</th>
+        <th>1D%</th><th>1W%</th><th>1M%</th><th>YTD%</th>
+    </tr></thead><tbody><tr>
+            <td class="tk">SPY</td>
+            <td>S&amp;P 500</td>
+            <td class="num">681.75</td>
+            <td class="num"><span class="pos">+0.07%</span></td>
+            <td class="num"><span class="neg">-1.28%</span></td>
+            <td class="num"><span class="neg">-1.25%</span></td>
+            <td class="num"><span class="neg">-0.21%</span></td>
+        </tr><tr>
+            <td class="tk">QQQ</td>
+            <td>Nasdaq 100</td>
+            <td class="num">601.92</td>
+            <td class="num"><span class="pos">+0.21%</span></td>
+            <td class="num"><span class="neg">-1.27%</span></td>
+            <td class="num"><span class="neg">-2.85%</span></td>
+            <td class="num"><span class="neg">-1.83%</span></td>
+        </tr><tr>
+            <td class="tk">IWM</td>
+            <td>Russell 2000</td>
+            <td class="num">262.96</td>
+            <td class="num"><span class="pos">+1.32%</span></td>
+            <td class="num"><span class="neg">-0.78%</span></td>
+            <td class="num"><span class="neg">-0.09%</span></td>
+            <td class="num"><span class="pos">+5.70%</span></td>
+        </tr><tr>
+            <td class="tk">DIA</td>
+            <td>Dow Jones</td>
+            <td class="num">495.28</td>
+            <td class="num"><span class="pos">+0.12%</span></td>
+            <td class="num"><span class="neg">-1.15%</span></td>
+            <td class="num"><span class="pos">+0.79%</span></td>
+            <td class="num"><span class="pos">+2.45%</span></td>
+        </tr><tr>
+            <td class="tk">VIX</td>
+            <td>VIX</td>
+            <td class="num">20.60</td>
+            <td class="num"><span class="neg">-1.06%</span></td>
+            <td class="num"><span class="pos">+1.13%</span></td>
+            <td class="num"><span class="pos">+22.99%</span></td>
+            <td class="num"><span class="pos">+41.97%</span></td>
+        </tr></tbody></table>
+    <div class="section-label">Crypto</div>
+    <table><thead><tr>
+        <th>Ticker</th><th>Name</th><th>Price</th>
+        <th>1D%</th><th>1W%</th><th>1M%</th><th>YTD%</th>
+    </tr></thead><tbody><tr>
+            <td class="tk">BTC-USD</td>
+            <td>Bitcoin</td>
+            <td class="num">66,221.84</td>
+            <td class="num"><span class="neg">-1.15%</span></td>
+            <td class="num"><span class="neg">-4.42%</span></td>
+            <td class="num"><span class="neg">-25.98%</span></td>
+            <td class="num"><span class="neg">-25.37%</span></td>
+        </tr><tr>
+            <td class="tk">ETH-USD</td>
+            <td>Ethereum</td>
+            <td class="num">1,946.94</td>
+            <td class="num"><span class="pos">+0.33%</span></td>
+            <td class="num"><span class="neg">-6.87%</span></td>
+            <td class="num"><span class="neg">-33.99%</span></td>
+            <td class="num"><span class="neg">-35.11%</span></td>
+        </tr></tbody></table>
+    <div class="section-label">International</div>
+    <table><thead><tr>
+        <th>Ticker</th><th>Name</th><th>Price</th>
+        <th>1D%</th><th>1W%</th><th>1M%</th><th>YTD%</th>
+    </tr></thead><tbody><tr>
+            <td class="tk">EEM</td>
+            <td>Emerging Markets</td>
+            <td class="num">61.12</td>
+            <td class="num"><span class="pos">+0.43%</span></td>
+            <td class="num"><span class="pos">+1.75%</span></td>
+            <td class="num"><span class="pos">+5.84%</span></td>
+            <td class="num"><span class="pos">+8.68%</span></td>
+        </tr><tr>
+            <td class="tk">EWJ</td>
+            <td>Japan</td>
+            <td class="num">93.85</td>
+            <td class="num"><span class="pos">+0.51%</span></td>
+            <td class="num"><span class="pos">+4.98%</span></td>
+            <td class="num"><span class="pos">+10.36%</span></td>
+            <td class="num"><span class="pos">+15.39%</span></td>
+        </tr><tr>
+            <td class="tk">EWG</td>
+            <td>Germany</td>
+            <td class="num">43.97</td>
+            <td class="num"><span class="pos">+0.02%</span></td>
+            <td class="num"><span class="pos">+1.01%</span></td>
+            <td class="num"><span class="pos">+1.10%</span></td>
+            <td class="num"><span class="pos">+3.31%</span></td>
+        </tr><tr>
+            <td class="tk">EWU</td>
+            <td>United Kingdom</td>
+            <td class="num">47.25</td>
+            <td class="num"><span class="pos">+0.51%</span></td>
+            <td class="num"><span class="pos">+0.75%</span></td>
+            <td class="num"><span class="pos">+4.35%</span></td>
+            <td class="num"><span class="pos">+6.28%</span></td>
+        </tr></tbody></table>
+    <div class="section-label">Risk Appetite Gauge</div>
+    <div class="gauge-wrap">
+    <div class="gauge-score neg">-1/5</div>
+    <div class="regime-badge">NEUTRAL</div>
+</div>
+<ul class="signals">
+      <li><strong>Rate-sensitive:</strong> 20/35 HIGH &mdash; portfolio heavily exposed to rate moves</li>
+      <li><strong>Dollar-sensitive:</strong> 12/35 HIGH &mdash; significant USD/FX exposure across holdings</li>
+      <li><strong>Inflation-sensitive:</strong> 8/35 HIGH &mdash; positions with direct inflation linkage</li>
+      <li><strong>Macro Signal:</strong> 12 Tailwind, 13 Neutral, 10 Headwind</li>
+      <li class="warn">No fixed income allocation | TLT +3.5% YTD</li>
+    </ul>
+  </div>
+</div>
+
+<!-- 11. MARKET REGIME -->
+<div class="card" id="regime">
+  <div class="card-header" onclick="toggle(this)">
+    <h2>Market Regime Analysis</h2><span class="chevron">&#9660;</span>
+  </div>
+  <div class="card-body">
+    <div class="section-label">Portfolio Risk Metrics</div>
+    <table class="narrow"><thead><tr><th>Metric</th><th>Value</th><th>Implication</th></tr></thead><tbody><tr><td class="tk">Beta to SPY</td><td class="num">1.64</td><td>Moves ~1.64x the S&P 500</td></tr>
+<tr><td class="tk">Ann. Volatility</td><td class="num">21.5%</td><td>Moderate</td></tr>
+<tr><td class="tk">Sharpe Ratio</td><td class="num">0.01</td><td>Moderate risk-adjusted returns</td></tr>
+<tr><td class="tk">Max Drawdown</td><td class="num">-0.0%</td><td>Peak-to-trough loss</td></tr>
+<tr><td class="tk">VaR 95% Daily</td><td class="num">-2.5%</td><td>1-in-20 day loss exceeds 2.5%</td></tr>
+<tr><td class="tk">Sortino Ratio</td><td class="num">0.01</td><td>Moderate downside-adjusted return</td></tr></tbody></table>
+    <div class="section-label">Beta vs SPY — Holdings Breakdown</div>
+    <!-- %%BETA_START%% -->
+<div class="beta-summary" style="margin-bottom:8px">Weighted Portfolio Beta vs SPY: <strong class="neg">1.42</strong><span class="dim" style="margin-left:8px">(Aggressive — moves more than market)</span></div><table class="data-table"><thead><tr><th>Ticker</th><th>Weight</th><th>Beta vs SPY</th><th>Profile</th></tr></thead><tbody><tr><td class="tk">TSLA</td><td class="num accent">0.8%</td><td class="num neg">2.31</td><td class="num dim">High</td></tr><tr><td class="tk">IBIT</td><td class="num accent">0.5%</td><td class="num neg">2.18</td><td class="num dim">High</td></tr><tr><td class="tk">NVDA</td><td class="num accent">6.8%</td><td class="num neg">2.07</td><td class="num dim">High</td></tr><tr><td class="tk">META</td><td class="num accent">3.0%</td><td class="num neg">1.89</td><td class="num dim">High</td></tr><tr><td class="tk">AMZN</td><td class="num accent">4.6%</td><td class="num neg">1.72</td><td class="num dim">High</td></tr><tr><td class="tk">QQQ</td><td class="num accent">8.5%</td><td class="num neg">1.68</td><td class="num dim">High</td></tr><tr><td class="tk">MSFT</td><td class="num accent">7.8%</td><td class="num neg">1.62</td><td class="num dim">High</td></tr><tr><td class="tk">GOOGL</td><td class="num accent">2.8%</td><td class="num neg">1.55</td><td class="num dim">High</td></tr><tr><td class="tk">BA</td><td class="num accent">0.7%</td><td class="num neg">1.52</td><td class="num dim">High</td></tr><tr><td class="tk">CRM</td><td class="num accent">1.0%</td><td class="num neg">1.48</td><td class="num dim">High</td></tr><tr><td class="tk">AAPL</td><td class="num accent">7.2%</td><td class="num ">1.31</td><td class="num dim">Moderate</td></tr><tr><td class="tk">MU</td><td class="num accent">0.4%</td><td class="num ">1.28</td><td class="num dim">Moderate</td></tr><tr><td class="tk">JPM</td><td class="num accent">5.9%</td><td class="num ">1.24</td><td class="num dim">Moderate</td></tr><tr><td class="tk">LLY</td><td class="num accent">3.8%</td><td class="num ">1.18</td><td class="num dim">Moderate</td></tr><tr><td class="tk">SPY</td><td class="num accent">9.2%</td><td class="num ">1.00</td><td class="num dim">Moderate</td></tr><tr><td class="tk">VTI</td><td class="num accent">5.5%</td><td class="num ">1.00</td><td class="num dim">Moderate</td></tr><tr><td class="tk">HD</td><td class="num accent">1.9%</td><td class="num ">0.97</td><td class="num dim">Moderate</td></tr><tr><td class="tk">V</td><td class="num accent">2.2%</td><td class="num ">0.96</td><td class="num dim">Moderate</td></tr><tr><td class="tk">DIS</td><td class="num accent">0.6%</td><td class="num ">0.93</td><td class="num dim">Moderate</td></tr><tr><td class="tk">CAT</td><td class="num accent">1.5%</td><td class="num ">0.91</td><td class="num dim">Moderate</td></tr><tr><td class="tk">PLD</td><td class="num accent">1.2%</td><td class="num ">0.88</td><td class="num dim">Moderate</td></tr><tr><td class="tk">AMT</td><td class="num accent">0.3%</td><td class="num ">0.85</td><td class="num dim">Moderate</td></tr><tr><td class="tk">UNH</td><td class="num accent">1.7%</td><td class="num pos">0.78</td><td class="num dim">Moderate</td></tr><tr><td class="tk">XOM</td><td class="num accent">5.0%</td><td class="num pos">0.71</td><td class="num dim">Moderate</td></tr><tr><td class="tk">CVX</td><td class="num accent">1.1%</td><td class="num pos">0.68</td><td class="num dim">Low</td></tr><tr><td class="tk">NEE</td><td class="num accent">1.4%</td><td class="num pos">0.65</td><td class="num dim">Low</td></tr><tr><td class="tk">GLD</td><td class="num accent">4.2%</td><td class="num pos">0.58</td><td class="num dim">Low</td></tr><tr><td class="tk">COST</td><td class="num accent">0.9%</td><td class="num pos">0.54</td><td class="num dim">Low</td></tr><tr><td class="tk">WM</td><td class="num accent">0.5%</td><td class="num pos">0.48</td><td class="num dim">Low</td></tr><tr><td class="tk">BRK.B</td><td class="num accent">2.5%</td><td class="num pos">0.44</td><td class="num dim">Low</td></tr><tr><td class="tk">KO</td><td class="num accent">0.3%</td><td class="num pos">0.41</td><td class="num dim">Low</td></tr><tr><td class="tk">PFE</td><td class="num accent">0.4%</td><td class="num pos">0.38</td><td class="num dim">Low</td></tr><tr><td class="tk">TLT</td><td class="num accent">3.4%</td><td class="num pos">-0.12</td><td class="num dim">Low</td></tr><tr><td class="tk">MMM</td><td class="num accent">0.2%</td><td class="num pos">0.82</td><td class="num dim">Moderate</td></tr></tbody></table>
+<!-- %%BETA_END%% -->
+    <div class="section-label">Macro Regime Matrix</div>
+    <table class="narrow"><thead><tr><th>Indicator</th><th>Reading</th><th>Signal</th></tr></thead><tbody><tr><td class="tk">Equities (SPY)</td><td class="num">+0.9% YTD</td><td class="pos">Flat</td></tr>
+<tr><td class="tk">Volatility (VIX)</td><td class="num">19.09</td><td class="neu">Elevated</td></tr>
+<tr><td class="tk">Gold</td><td class="num">+17.3% YTD</td><td class="pos">Safe-haven bid</td></tr>
+<tr><td class="tk">Bonds (TLT)</td><td class="num">+3.1% YTD</td><td class="pos">Yields falling</td></tr>
+<tr><td class="tk">Dollar (DXY)</td><td class="num">-0.6% YTD</td><td class="neu">Flat</td></tr>
+<tr><td class="tk">Crypto (BTC)</td><td class="num">-23.4% YTD</td><td class="neg">Sell-off</td></tr>
+<tr><td class="tk">Intl (EEM)</td><td class="num">+10.8% YTD</td><td class="pos">Outperforming US</td></tr>
+<tr><td class="tk">Energy (XLE)</td><td class="num">+20.2% YTD</td><td class="pos">Strong</td></tr>
+<tr><td class="tk">Credit (HYG-TLT)</td><td class="num">-2.2pp</td><td class="neg">Spreads widening</td></tr></tbody></table>
+  </div>
+</div>
+
+<!-- 12. ALERTS -->
+<div class="card">
+  <div class="card-header">
+    <h2>Live Macro Environment</h2>
+  </div>
+  <div class="card-body">
+    <table class="narrow"><thead><tr><th>Indicator</th><th>Value</th><th>1d chg</th><th>Signal</th><th></th></tr></thead><tbody><tr><td class="tk">Portfolio vs SPY (30d)</td><td class="num">-2.12%</td><td class="num">-0.02%</td><td class="num">-2.10pp</td><td>Alpha vs market</td></tr>
+    <tr><td class="tk">Oil</td><td class="num">$66.4</td><td class="num">-0.06%</td><td class="num"><span class="badge badge-n">NEUTRAL</span></td><td></td></tr><tr><td class="tk">Dollar (DXY)</td><td class="num">97.8</td><td class="num">-0.13%</td><td class="num"><span class="badge badge-n">NEUTRAL</span></td><td></td></tr><tr><td class="tk">Gold</td><td class="num">$5,059</td><td class="num">+1.68%</td><td class="num"><span class="badge badge-tw">TAILWIND</span></td><td></td></tr><tr><td class="tk">High Yield</td><td class="num">$81.00</td><td class="num">+0.07%</td><td class="num"><span class="badge badge-n">NEUTRAL</span></td><td></td></tr><tr><td class="tk">10Y Yield</td><td class="num">4.09%</td><td class="num">+0.27%</td><td class="num"><span class="badge badge-hw">HEADWIND</span></td><td></td></tr></tbody></table>
+  </div>
+</div>
+
+
+<div class="card" id="alerts">
+  <div class="card-header" onclick="toggle(this)">
+    <h2>Alerts &amp; Risk Warnings &nbsp;<span class="badge badge-high">4 HIGH</span> &nbsp;<small style="color:#999">Updated 2026-02-21</small></h2>
+    <span class="chevron">&#9660;</span>
+  </div>
+  <div class="card-body">
+    <table class="narrow"><thead><tr><th>Severity</th><th>Alert</th><th>Detail</th></tr></thead>
+<tbody><tr><td><span class="badge badge-low">LOW</span></td><td class="tk">VIX = 19.1 — Calm</td><td>VIX below 20. Complacency risk if macro conditions deteriorate.</td></tr><tr><td><span class="badge badge-high">HIGH</span></td><td class="tk">Portfolio Beta = 1.42 (Aggressive)</td><td>Portfolio moves ~1.4x the market. High drawdown risk in sell-offs. Consider adding low-beta or defensive positions.</td></tr><tr><td><span class="badge badge-high">HIGH</span></td><td class="tk">Single-stock concentration</td><td>MSFT = 7.8% of portfolio ($39,000). Approaching 8% single-name cap.</td></tr><tr><td><span class="badge badge-high">HIGH</span></td><td class="tk">Tech sector overweight</td><td>Technology = 28.3% of portfolio. Elevated concentration in rate-sensitive growth names.</td></tr><tr><td><span class="badge badge-high">HIGH</span></td><td class="tk">Crypto exposure ~1.0%</td><td>All via IBIT ($2,500). Speculative position with high rate sensitivity.</td></tr><tr><td><span class="badge badge-med">MEDIUM</span></td><td class="tk">TLT drawdown</td><td>3.4% weight. G/L: -6.4%. Long bonds under pressure from elevated rates.</td></tr><tr><td><span class="badge badge-med">MEDIUM</span></td><td class="tk">TSLA drawdown</td><td>0.8% weight. G/L: -24.5%. Monitor for thesis change.</td></tr><tr><td><span class="badge badge-med">MEDIUM</span></td><td class="tk">BA drawdown</td><td>0.7% weight. G/L: -31.2%. Operational issues continue; monitor closely.</td></tr><tr><td><span class="badge badge-med">MEDIUM</span></td><td class="tk">PFE drawdown</td><td>0.4% weight. G/L: -42.1%. Post-COVID revenue cliff; reassess thesis.</td></tr><tr><td><span class="badge badge-med">MEDIUM</span></td><td class="tk">NVDA macro headwind</td><td>6.8% weight ($34,000). Active headwind: AI chip leader; high valuation sensitivity to rates and global dollar exposure</td></tr><tr><td><span class="badge badge-med">MEDIUM</span></td><td class="tk">MSFT macro headwind</td><td>7.8% weight ($39,000). Active headwind: Strong dollar hurts ~50% international cloud revenue</td></tr><tr><td><span class="badge badge-med">MEDIUM</span></td><td class="tk">AMZN macro headwind</td><td>4.6% weight ($23,000). Active headwind: Mega-cap growth pressured by rates; strong dollar hurts international revenue</td></tr></tbody></table>
+<div class="alert-summary">Total: 12 alerts &mdash; 4 HIGH, 7 MEDIUM, 1 LOW</div>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<script>
+/* ── Expand / Collapse ────────────────────────────────── */
+function toggle(header) {
+  header.parentElement.classList.toggle('collapsed');
+}
+
+/* ── Smooth scroll nav ────────────────────────────────── */
+document.querySelectorAll('.nav a').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const id = a.getAttribute('href').slice(1);
+    document.getElementById(id)?.scrollIntoView({ behavior:'smooth', block:'start' });
+    document.querySelectorAll('.nav a').forEach(x => x.classList.remove('active'));
+    a.classList.add('active');
+    // Ensure the card is expanded
+    const card = document.getElementById(id);
+    if (card && card.classList.contains('collapsed')) card.classList.remove('collapsed');
+  });
+});
+
+/* ── Active nav on scroll ─────────────────────────────── */
+const sections = document.querySelectorAll('.card[id]');
+const navLinks = document.querySelectorAll('.nav a');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 120) current = s.id;
+  });
+  navLinks.forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+  });
+});
+
+/* ── Refresh button ───────────────────────────────────── */
+function showRefresh() {
+  const msg = "To refresh with live data:\n\n" +
+    "1. Open a terminal\n" +
+    "2. Run:  python3 refresh_macro_data.py\n\n" +
+    "This fetches fresh prices via yfinance and regenerates this dashboard.";
+  alert(msg);
+}
+</script>
+
+<script>
+// %%DATA_START%% — DEMO DATA (sample portfolio, no real investor data)
+// Generated: 2026-02-21 — DEMO VERSION
+window.PORTFOLIO_DATA = {
+  "asOfDate": "2026-02-21",
+  "generatedAt": "2026-02-21T00:00:00.000000",
+  "startingCapital": 445000,
+  "accounts": {
+    "Brokerage Account": {
+      "type": "Individual Taxable",
+      "positions": [
+        { "ticker": "SPY", "name": "SPDR S&P 500 ETF TRUST", "qty": 84.84, "price": 542.30, "mktVal": 46004.53, "gl": 18.4, "sector": "Index Funds" },
+        { "ticker": "QQQ", "name": "INVESCO QQQ TRUST", "qty": 92.17, "price": 461.10, "mktVal": 42500.49, "gl": 22.1, "sector": "Index Funds" },
+        { "ticker": "MSFT", "name": "MICROSOFT CORP", "qty": 93.93, "price": 415.20, "mktVal": 39001.34, "gl": 31.5, "sector": "Technology" },
+        { "ticker": "AAPL", "name": "APPLE INC", "qty": 189.74, "price": 189.75, "mktVal": 36000.89, "gl": 15.2, "sector": "Technology" },
+        { "ticker": "NVDA", "name": "NVIDIA CORP", "qty": 38.84, "price": 875.40, "mktVal": 34001.54, "gl": 42.3, "sector": "Technology" },
+        { "ticker": "JPM", "name": "JPMORGAN CHASE & CO", "qty": 148.48, "price": 198.65, "mktVal": 29499.86, "gl": 24.8, "sector": "Financials" },
+        { "ticker": "VTI", "name": "VANGUARD TOTAL MKT ETF", "qty": 113.57, "price": 242.15, "mktVal": 27500.07, "gl": 16.9, "sector": "Index Funds" },
+        { "ticker": "XOM", "name": "EXXON MOBIL CORP", "qty": 222.62, "price": 112.30, "mktVal": 25000.03, "gl": 8.7, "sector": "Energy" },
+        { "ticker": "AMZN", "name": "AMAZON COM INC", "qty": 124.05, "price": 185.40, "mktVal": 23000.37, "gl": 19.6, "sector": "Consumer" },
+        { "ticker": "GLD", "name": "SPDR GOLD SHARES ETF", "qty": 97.76, "price": 214.80, "mktVal": 21000.29, "gl": 13.5, "sector": "Commodities" },
+        { "ticker": "LLY", "name": "ELI LILLY AND CO", "qty": 24.71, "price": 768.90, "mktVal": 19000.42, "gl": 55.2, "sector": "Healthcare" },
+        { "ticker": "TLT", "name": "ISHARES 20+ YR BOND ETF", "qty": 178.57, "price": 95.20, "mktVal": 17000.26, "gl": -6.4, "sector": "Bonds" },
+        { "ticker": "META", "name": "META PLATFORMS INC", "qty": 29.29, "price": 512.30, "mktVal": 15005.27, "gl": 38.9, "sector": "Technology" },
+        { "ticker": "GOOGL", "name": "ALPHABET INC CL A", "qty": 81.19, "price": 172.45, "mktVal": 14001.18, "gl": 28.1, "sector": "Technology" },
+        { "ticker": "BRK.B", "name": "BERKSHIRE HATHAWAY CL B", "qty": 34.27, "price": 364.70, "mktVal": 12499.97, "gl": 11.3, "sector": "Financials" }
+      ],
+      "cash": 15000.00
+    },
+    "Retirement IRA": {
+      "type": "Traditional IRA",
+      "positions": [
+        { "ticker": "V", "name": "VISA INC CLASS A", "qty": 41.98, "price": 262.00, "mktVal": 11000.00, "gl": 14.6, "sector": "Financials" },
+        { "ticker": "HD", "name": "HOME DEPOT INC", "qty": 24.35, "price": 390.00, "mktVal": 9496.50, "gl": -8.2, "sector": "Consumer" },
+        { "ticker": "UNH", "name": "UNITEDHEALTH GROUP INC", "qty": 14.63, "price": 581.00, "mktVal": 8500.03, "gl": 6.4, "sector": "Healthcare" },
+        { "ticker": "CAT", "name": "CATERPILLAR INC", "qty": 18.83, "price": 398.30, "mktVal": 7499.39, "gl": 22.5, "sector": "Industrials" },
+        { "ticker": "NEE", "name": "NEXTERA ENERGY INC", "qty": 92.59, "price": 75.60, "mktVal": 7000.00, "gl": -12.3, "sector": "Utilities" },
+        { "ticker": "PLD", "name": "PROLOGIS INC REIT", "qty": 46.51, "price": 129.00, "mktVal": 6000.00, "gl": -15.8, "sector": "Real Estate" },
+        { "ticker": "CVX", "name": "CHEVRON CORP", "qty": 37.59, "price": 146.30, "mktVal": 5499.52, "gl": 5.1, "sector": "Energy" },
+        { "ticker": "CRM", "name": "SALESFORCE INC", "qty": 18.35, "price": 272.50, "mktVal": 4999.88, "gl": 9.8, "sector": "Technology" },
+        { "ticker": "COST", "name": "COSTCO WHOLESALE CORP", "qty": 5.74, "price": 784.00, "mktVal": 4499.76, "gl": 32.1, "sector": "Consumer" },
+        { "ticker": "TSLA", "name": "TESLA INC", "qty": 17.39, "price": 230.00, "mktVal": 4000.00, "gl": -24.5, "sector": "Consumer" }
+      ],
+      "cash": 7500.00
+    },
+    "Taxable Growth": {
+      "type": "Individual",
+      "positions": [
+        { "ticker": "BA", "name": "BOEING CO", "qty": 20.24, "price": 173.00, "mktVal": 3500.00, "gl": -31.2, "sector": "Industrials" },
+        { "ticker": "DIS", "name": "WALT DISNEY CO", "qty": 27.03, "price": 111.00, "mktVal": 3000.03, "gl": -9.7, "sector": "Consumer" },
+        { "ticker": "IBIT", "name": "ISHARES BITCOIN TRUST ETF", "qty": 60.98, "price": 41.00, "mktVal": 2500.18, "gl": -18.4, "sector": "Crypto" },
+        { "ticker": "WM", "name": "WASTE MANAGEMENT INC", "qty": 10.71, "price": 233.40, "mktVal": 2499.83, "gl": 18.3, "sector": "Industrials" },
+        { "ticker": "PFE", "name": "PFIZER INC", "qty": 72.46, "price": 27.60, "mktVal": 1999.90, "gl": -42.1, "sector": "Healthcare" },
+        { "ticker": "MU", "name": "MICRON TECHNOLOGY INC", "qty": 19.57, "price": 102.20, "mktVal": 2000.05, "gl": 28.7, "sector": "Technology" },
+        { "ticker": "AMT", "name": "AMERICAN TOWER REIT", "qty": 8.77, "price": 171.00, "mktVal": 1499.67, "gl": -19.6, "sector": "Real Estate" },
+        { "ticker": "KO", "name": "COCA-COLA CO", "qty": 22.39, "price": 67.00, "mktVal": 1500.13, "gl": 7.2, "sector": "Consumer" },
+        { "ticker": "MMM", "name": "3M CO", "qty": 7.94, "price": 126.00, "mktVal": 1000.44, "gl": -5.4, "sector": "Industrials" }
+      ],
+      "cash": 5000.00
+    }
+  }
+};
+// %%DATA_END%%
+</script>
+</body>
+</html>
