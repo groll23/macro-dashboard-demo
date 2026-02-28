@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Global Macro Portfolio — DEMO</title>
+<style>
+:root {
+  --bg:        #080810;
+  --surface:   #0f0f1a;
+  --surface2:  #141425;
+  --border:    #1e1e32;
+  --accent:    #f59e0b;
+  --green:     #22c55e;
+  --red:       #ef4444;
+  --yellow:    #eab308;
+  --blue:      #3b82f6;
+  --purple:    #a855f7;
+  --cyan:      #06b6d4;
+  --orange:    #f97316;
+  --pink:      #ec4899;
+  --teal:      #14b8a6;
+  --text:      #e2e8f0;
+  --text-dim:  #64748b;
+  --text-mid:  #94a3b8;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Consolas','Courier New',monospace;font-size:13px;line-height:1.45;}
+
+/* ── DEMO BANNER ── */
+.demo-banner{background:linear-gradient(90deg,#1a0a00,#2a1500,#1a0a00);border-bottom:2px solid var(--orange);border-top:2px solid var(--orange);padding:7px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.demo-badge{background:#f9731622;border:1px solid var(--orange);color:var(--orange);font-size:11px;font-weight:bold;letter-spacing:2px;padding:3px 12px;border-radius:3px;}
+.demo-text{font-size:11px;color:var(--text-dim);letter-spacing:.5px;}
+
+/* ── HEADER ── */
+.hdr{background:#05050f;border-bottom:2px solid var(--accent);padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.hdr-title{font-size:15px;color:var(--accent);letter-spacing:2px;font-weight:bold;white-space:nowrap;}
+.hdr-meta{display:flex;gap:18px;align-items:center;flex-wrap:wrap;}
+.hdr-stat{text-align:right;}
+.hdr-stat .lbl{font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;}
+.hdr-stat .val{font-size:14px;font-weight:bold;}
+.hdr-stat .val.pos{color:var(--green);}
+.hdr-stat .val.neg{color:var(--red);}
+.proxy-pill{display:flex;align-items:center;gap:6px;font-size:11px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:3px 10px;white-space:nowrap;}
+.pdot{width:7px;height:7px;border-radius:50%;background:var(--red);transition:background .4s;}
+.pdot.on{background:var(--green);}
+
+/* ── REFRESH BUTTON ── */
+.refresh-btn{display:flex;align-items:center;gap:6px;font-size:11px;font-family:inherit;background:var(--surface2);border:1px solid var(--accent);color:var(--accent);border-radius:3px;padding:4px 12px;cursor:pointer;letter-spacing:1px;transition:background .2s;}
+.refresh-btn:hover{background:#f59e0b22;}
+.refresh-btn.spinning .spin-icon{display:inline-block;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* ── LAYOUT ── */
+.content{padding:14px 20px;max-width:1440px;margin:0 auto;}
+
+/* ── NAV TABS ── */
+.nav-tabs{position:sticky;top:0;z-index:50;background:#05050f;border-bottom:1px solid var(--border);padding:0 20px;display:flex;gap:4px;align-items:center;}
+.nav-tab{padding:9px 16px;cursor:pointer;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--text-dim);border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;display:flex;align-items:center;gap:6px;}
+.nav-tab:hover{color:var(--text);}
+.nav-tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.tn{background:var(--surface2);border:1px solid var(--border);border-radius:2px;padding:1px 5px;font-size:9px;color:var(--text-dim);}
+
+/* ── CARDS ── */
+.card{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--border);border-radius:4px;margin-bottom:12px;transition:border-left-color .3s;}
+.card.risk-on {border-left-color:var(--green);}
+.card.risk-off{border-left-color:var(--red);}
+.card.neutral {border-left-color:var(--yellow);}
+.card.l2{border-left-color:var(--blue);}
+.card.l3{border-left-color:var(--purple);}
+.card.l4{border-left-color:var(--orange);}
+.card-hdr{padding:10px 14px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;user-select:none;border-bottom:1px solid var(--border);}
+.card-hdr:hover{background:var(--surface2);}
+.card-hdr h2{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);}
+.card-hdr h2 .layer-num{color:var(--text-dim);margin-right:8px;}
+.chevron{color:var(--text-dim);font-size:10px;transition:transform .2s;}
+.chevron.open{transform:rotate(180deg);}
+.card-body{padding:14px;}
+.card-body.collapsed{display:none;}
+
+/* ── BADGES ── */
+.badge{display:inline-block;padding:2px 8px;border-radius:3px;font-size:10px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;}
+.badge-on {background:#22c55e22;color:var(--green);border:1px solid var(--green);}
+.badge-off{background:#ef444422;color:var(--red);  border:1px solid var(--red);}
+.badge-n  {background:#eab30822;color:var(--yellow);border:1px solid var(--yellow);}
+.badge-b  {background:#3b82f622;color:var(--blue);  border:1px solid var(--blue);}
+.badge-p  {background:#a855f722;color:var(--purple); border:1px solid var(--purple);}
+.pos{color:var(--green);}
+.neg{color:var(--red);}
+.neu{color:var(--yellow);}
+
+/* ── KPI GRID ── */
+.kpi-grid{display:grid;gap:10px;}
+.kpi{background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:12px;cursor:pointer;transition:border-color .2s;}
+.kpi:hover{border-color:var(--accent);}
+.kpi .kl{font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;}
+.kpi .kv{font-size:22px;font-weight:bold;color:var(--accent);margin:5px 0 2px;}
+.kpi .kd{font-size:11px;color:var(--text-dim);}
+.kpi .ks{margin-top:7px;}
+.kpi-tooltip{font-size:10px;color:var(--cyan);margin-top:5px;display:none;line-height:1.5;}
+.kpi:hover .kpi-tooltip{display:block;}
+.loading-msg{color:var(--text-dim);font-size:11px;padding:6px 0;}
+
+/* ── ALERTS ── */
+.alert-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;margin-bottom:14px;}
+.alert-box{border:1px solid;border-radius:4px;padding:10px 14px;}
+.alert-box.high{border-color:var(--red);  background:#ef444410;}
+.alert-box.warn{border-color:var(--yellow);background:#eab30810;}
+.alert-box.ok  {border-color:var(--green); background:#22c55e10;}
+.alert-box .al{font-size:10px;text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;color:var(--text-dim);}
+.alert-box .av{font-size:16px;font-weight:bold;}
+.alert-box .ad{font-size:11px;color:var(--text-dim);margin-top:3px;}
+
+/* ── SECTION HEADERS ── */
+.section-hdr{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim);margin:14px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--border);}
+
+/* ── TABLES ── */
+.tbl-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+th{color:var(--text-dim);text-transform:uppercase;font-size:10px;letter-spacing:1px;padding:6px 8px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap;}
+th.r,td.r{text-align:right;}
+td{padding:5px 8px;border-bottom:1px solid #13131f;white-space:nowrap;}
+tr:hover td{background:var(--surface2);}
+tr.breach td{background:#ef444408;}
+
+/* ── BAR ── */
+.bar-bg{background:var(--surface);border:1px solid var(--border);border-radius:2px;height:6px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:2px;background:var(--blue);transition:width .5s;}
+.bar-fill.breach{background:var(--red);}
+.bar-fill.warn  {background:var(--yellow);}
+
+/* ── SECTOR DOT ── */
+.sdot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:middle;}
+
+/* ── FX ── */
+.fx-summary{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-bottom:14px;}
+.fx-tile{background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:12px;}
+.fx-tile .fl{font-size:10px;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;}
+.fx-tile .fv{font-size:20px;font-weight:bold;margin-bottom:4px;}
+.fx-tile .fd{font-size:10px;color:var(--text-dim);margin-bottom:6px;}
+.fx-bar-track{background:var(--surface);border-radius:2px;height:5px;overflow:hidden;}
+.fx-bar-fill{height:100%;border-radius:2px;}
+.eur-color{color:#3b82f6;}.eur-bar{background:#3b82f6;}
+.gbp-color{color:#22c55e;}.gbp-bar{background:#22c55e;}
+.jpy-color{color:#f59e0b;}.jpy-bar{background:#f59e0b;}
+.cad-color{color:#a855f7;}.cad-bar{background:#a855f7;}
+.usd-color{color:var(--cyan);}.usd-bar{background:var(--cyan);}
+
+/* ── REGIME BANNER ── */
+.regime-banner{border:1px solid var(--yellow);border-radius:4px;padding:14px;margin-bottom:14px;}
+.regime-banner h3{font-size:13px;letter-spacing:1.5px;margin-bottom:6px;}
+.regime-banner p{font-size:12px;color:var(--text-mid);line-height:1.7;}
+
+/* ── REGIME TOGGLE ── */
+.regime-toggle{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;}
+.rtab{padding:5px 14px;border:1px solid var(--border);border-radius:3px;font-size:10px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;color:var(--text-dim);background:var(--surface2);transition:all .2s;}
+.rtab:hover{border-color:var(--text-dim);}
+.rtab.active-on {border-color:var(--green);color:var(--green);background:#22c55e10;}
+.rtab.active-off{border-color:var(--red);  color:var(--red);  background:#ef444410;}
+.rtab.active-neu{border-color:var(--yellow);color:var(--yellow);background:#eab30810;}
+
+/* ── ACTION LIST ── */
+.rec-list{list-style:none;display:flex;flex-direction:column;gap:7px;}
+.rec-list li{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--text-mid);line-height:1.6;}
+.rec-tag{flex-shrink:0;font-size:9px;font-weight:bold;letter-spacing:1px;padding:2px 7px;border-radius:2px;margin-top:2px;}
+.rec-trim{background:#ef444420;color:var(--red);border:1px solid var(--red);}
+.rec-add {background:#22c55e20;color:var(--green);border:1px solid var(--green);}
+.rec-hold{background:#3b82f620;color:var(--blue);border:1px solid var(--blue);}
+.rec-hedge{background:#a855f720;color:var(--purple);border:1px solid var(--purple);}
+.rec-watch{background:#eab30820;color:var(--yellow);border:1px solid var(--yellow);}
+
+.divider{border-top:1px solid var(--border);margin:14px 0;}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════ DEMO BANNER ═══ -->
+<div class="demo-banner">
+  <div style="display:flex;align-items:center;gap:10px;">
+    <span class="demo-badge">⚠ DEMO MODE</span>
+    <span class="demo-text">All portfolio data is fictional. Macro data pulled live from public APIs. Built with the Global Macro Portfolio Dashboard system.</span>
+  </div>
+  <button class="refresh-btn" id="refresh-btn" onclick="refreshAll()">
+    <span class="spin-icon">↻</span> REFRESH LIVE DATA
+  </button>
+</div>
+
+<!-- ═══════════════════════════════════════════ HEADER ═══ -->
+<div class="hdr">
+  <div>
+    <div class="hdr-title">⬛ GLOBAL MACRO PORTFOLIO</div>
+    <div style="font-size:10px;color:var(--text-dim);margin-top:2px;letter-spacing:1px;">DEMO PORTFOLIO &nbsp;|&nbsp; BLOOMBERG REGIME TRACKER</div>
+  </div>
+  <div class="hdr-meta">
+    <div class="hdr-stat">
+      <div class="lbl">Total AUM</div>
+      <div class="val" id="hdr-aum">$2,450,000</div>
+    </div>
+    <div class="hdr-stat">
+      <div class="lbl">vs Jan 1 2026</div>
+      <div class="val pos" id="hdr-gain">+$187,500 &nbsp;+8.3%</div>
+    </div>
+    <div class="hdr-stat">
+      <div class="lbl">Positions</div>
+      <div class="val" id="hdr-pos">28</div>
+    </div>
+    <div class="hdr-stat">
+      <div class="lbl">Data as of</div>
+      <div class="val" id="hdr-date">2026-02-28</div>
+    </div>
+    <div class="hdr-stat">
+      <div class="lbl">Generated</div>
+      <div class="val" id="hdr-generated"></div>
+    </div>
+    <div class="proxy-pill">
+      <div class="pdot" id="proxy-dot"></div>
+      <span id="proxy-label">Fetching live data…</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ NAV TABS ═══ -->
+<nav class="nav-tabs" id="nav-tabs">
+  <div class="nav-tab active" id="tab-l1" onclick="scrollToLayer('l1')">
+    <span class="tn">L1</span>Macro Regime
+  </div>
+  <div class="nav-tab" id="tab-l2" onclick="scrollToLayer('l2')">
+    <span class="tn">L2</span>Drift &amp; Sizing
+  </div>
+  <div class="nav-tab" id="tab-l3" onclick="scrollToLayer('l3')">
+    <span class="tn">L3</span>FX Impact
+  </div>
+  <div class="nav-tab" id="tab-l4" onclick="scrollToLayer('l4')">
+    <span class="tn">L4</span>Daily Briefing
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════ CONTENT ═══ -->
+<div class="content">
+
+<!-- ══════════════════════ LAYER 1 — MACRO REGIME OVERLAY ══ -->
+<div class="card" id="card-l1">
+  <div class="card-hdr" onclick="toggleCard('l1')">
+    <h2><span class="layer-num">L1</span>Macro Regime Overlay &nbsp;<span class="badge badge-n" id="regime-badge" style="font-size:11px;vertical-align:middle">Loading…</span></h2>
+    <span class="chevron open" id="chev-l1">&#9660;</span>
+  </div>
+  <div class="card-body" id="body-l1">
+    <div id="l1-loading" class="loading-msg">Fetching live macro data from public APIs…</div>
+    <div id="l1-content" style="display:none">
+      <div style="font-size:11px;color:var(--text-dim);margin-bottom:10px">
+        Live public data &mdash; refreshed <span id="l1-date">—</span> &nbsp;|&nbsp;
+        Signals based on 90-day change &nbsp;|&nbsp;
+        Composite: 3+ BULLISH → RISK-ON &nbsp;|&nbsp; 3+ BEARISH → RISK-OFF &nbsp;|&nbsp;
+        <span style="color:var(--cyan)">Hover KPIs for interpretation</span>
+      </div>
+      <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr)" id="l1-kpis"></div>
+    </div>
+    <div id="l1-error" style="display:none;color:var(--yellow);font-size:12px;padding:8px 0;">
+      ⚠ Live data unavailable (CORS/network). Showing last-known snapshot values. Refresh to retry.
+    </div>
+    <!-- Fallback KPIs shown when API fails -->
+    <div id="l1-fallback" style="display:none">
+      <div style="font-size:11px;color:var(--yellow);margin-bottom:10px">⚠ Snapshot mode — live fetch unavailable. Values as of last refresh.</div>
+      <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr)" id="l1-kpis-fallback"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ LAYER 2 — CONCENTRATION & DRIFT ══ -->
+<div class="card l2" id="card-l2">
+  <div class="card-hdr" onclick="toggleCard('l2')">
+    <h2><span class="layer-num">L2</span>Concentration &amp; Drift Alerts</h2>
+    <span class="chevron open" id="chev-l2">&#9660;</span>
+  </div>
+  <div class="card-body" id="body-l2">
+    <div class="section-hdr">Structural Alerts</div>
+    <div class="alert-grid" id="l2-alerts"></div>
+    <div class="section-hdr">Portfolio Summary</div>
+    <div class="alert-grid" id="l2-summary"></div>
+    <div class="section-hdr">By Account</div>
+    <div class="alert-grid" id="l2-brokers"></div>
+    <div class="section-hdr">All Positions — Sorted by Allocation %</div>
+    <div class="tbl-wrap">
+      <table id="l2-table">
+        <thead>
+          <tr>
+            <th>Ticker</th>
+            <th>Name</th>
+            <th>Account</th>
+            <th class="r">Shares</th>
+            <th class="r">Price</th>
+            <th class="r">Value</th>
+            <th class="r">% AUM</th>
+            <th style="min-width:90px">Allocation</th>
+            <th class="r">Day%</th>
+            <th class="r">G/L%</th>
+            <th>Sector</th>
+          </tr>
+        </thead>
+        <tbody id="l2-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ LAYER 3 — FX IMPACT ANALYSIS ══ -->
+<div class="card l3" id="card-l3">
+  <div class="card-hdr" onclick="toggleCard('l3')">
+    <h2><span class="layer-num">L3</span>FX Impact Analysis &nbsp;<span class="badge badge-on" style="font-size:10px;vertical-align:middle">USD WEAKENING — TAILWIND</span></h2>
+    <span class="chevron open" id="chev-l3">&#9660;</span>
+  </div>
+  <div class="card-body" id="body-l3">
+    <div style="font-size:11px;color:var(--text-dim);margin-bottom:12px">
+      Revenue-weighted methodology. DXY weakness = tailwind for international-revenue holdings.
+      Current regime bias: <strong style="color:var(--green)">USD weakening</strong> — net portfolio tailwind.
+    </div>
+    <div class="section-hdr">Portfolio FX Exposure (% of AUM, revenue-weighted)</div>
+    <div class="fx-summary" id="l3-fx-tiles"></div>
+    <div class="section-hdr">High-Impact Positions (intl revenue &gt; 15%)</div>
+    <div class="tbl-wrap">
+      <table id="l3-table">
+        <thead>
+          <tr>
+            <th>Ticker</th>
+            <th>Name</th>
+            <th class="r">Value</th>
+            <th class="r">% AUM</th>
+            <th class="r">EUR</th>
+            <th class="r">GBP</th>
+            <th class="r">JPY</th>
+            <th class="r">CAD</th>
+            <th class="r">Intl Rev%</th>
+            <th>DXY Impact</th>
+          </tr>
+        </thead>
+        <tbody id="l3-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ LAYER 4 — DAILY MACRO BRIEFING ══ -->
+<div class="card l4" id="card-l4">
+  <div class="card-hdr" onclick="toggleCard('l4')">
+    <h2><span class="layer-num">L4</span>Daily Macro Briefing</h2>
+    <span class="chevron open" id="chev-l4">&#9660;</span>
+  </div>
+  <div class="card-body" id="body-l4">
+
+    <!-- Regime Toggle -->
+    <div class="section-hdr">Scenario Explorer — Toggle Macro Regime</div>
+    <div class="regime-toggle">
+      <div class="rtab active-on"  id="rtab-on"  onclick="setRegimeScenario('on')">✅ Risk-On Scenario</div>
+      <div class="rtab active-neu" id="rtab-neu" onclick="setRegimeScenario('neu')">⚡ Neutral / Live</div>
+      <div class="rtab active-off" id="rtab-off" onclick="setRegimeScenario('off')">🔴 Risk-Off Scenario</div>
+    </div>
+
+    <!-- Regime Banner — updated by JS -->
+    <div class="regime-banner" id="l4-regime-banner" style="border-color:var(--yellow);background:#eab30808">
+      <h3 id="l4-regime-title" style="color:var(--yellow)">⚡ REGIME: NEUTRAL / TRANSITIONAL</h3>
+      <p id="l4-regime-desc">Awaiting live macro data. Use the toggle above to explore different regime scenarios and their portfolio implications.</p>
+    </div>
+
+    <!-- Macro Context -->
+    <div class="section-hdr">Macro Context — Q1 2026</div>
+    <div style="font-size:12px;color:var(--text-mid);line-height:1.7;margin-bottom:14px">
+      <p style="margin-bottom:8px">
+        <strong style="color:var(--text)">Fed Policy:</strong> Fed Funds Rate in hold/easing watch phase.
+        Market pricing 1–2 cuts in H1 2026. Disinflation trend intact; labor market softening at the margin.
+        This demo portfolio carries <strong style="color:var(--red)">zero fixed income</strong> — fully long risk assets
+        with structurally high beta.
+      </p>
+      <p style="margin-bottom:8px">
+        <strong style="color:var(--text)">DXY / Dollar Regime:</strong> USD in a weakening trend driven by narrowing
+        rate differentials vs EUR/JPY and shifting global reserve dynamics. DXY weakness is a
+        <strong style="color:var(--green)">tailwind</strong> for NVDA-D, AMZN-D, SHOP-D, GS-D, and other intl-revenue
+        holdings. Headwind for USD-denominated safe havens if rotation accelerates.
+      </p>
+      <p style="margin-bottom:8px">
+        <strong style="color:var(--text)">Real Yields (10Y TIPS):</strong> Real yield direction drives growth vs value rotation.
+        Declining real yields favor long-duration growth (NVDA-D, SHOP-D, CRWD-D, PLTR-D).
+        Rising real yields would pressure these names and trigger rotation into energy, industrials.
+      </p>
+      <p>
+        <strong style="color:var(--text)">Liquidity / Balance Sheet:</strong> Fed QT ongoing but pace has slowed.
+        M2 re-expansion would be a risk-on catalyst. Portfolio beta of
+        <strong style="color:var(--red)">1.72</strong> means a 10% S&P drawdown = ~17.2% portfolio drawdown.
+        Zero fixed income = no natural hedge.
+      </p>
+    </div>
+
+    <!-- Action List -->
+    <div class="section-hdr">Regime-Linked Action Items</div>
+    <ul class="rec-list" id="l4-recs">
+      <li>
+        <span class="rec-tag rec-trim">TRIM</span>
+        <span class="rec-text"><strong>GFC-D (9.1%)</strong> — Above 8% concentration cap. Global Financials compounder but position size creates single-name risk. Consider trimming to 7–7.5% on strength.</span>
+      </li>
+      <li>
+        <span class="rec-tag rec-trim">TRIM</span>
+        <span class="rec-text"><strong>MGT-D (8.3%)</strong> — Mid-cap growth ETF above cap. Reduce to ≤8% to stay within risk parameters. Rotate proceeds to fixed income to address zero-FI structural gap.</span>
+      </li>
+      <li>
+        <span class="rec-tag rec-hold">HOLD</span>
+        <span class="rec-text"><strong>NVDA-D (7.8%)</strong> — Below cap, strong momentum, USD weakness tailwind on intl revenue (~27%). Real yield direction is key catalyst. Hold; do not add unless TIPS yields decline.</span>
+      </li>
+      <li>
+        <span class="rec-tag rec-add">ADD</span>
+        <span class="rec-text"><strong>Fixed Income — STRUCTURAL GAP</strong> — Portfolio carries zero fixed income. Beta of 1.72 concentrates risk in equities. Consider short-duration Treasuries (SGOV, BIL) targeting 5–8% FI allocation.</span>
+      </li>
+      <li>
+        <span class="rec-tag rec-hedge">HEDGE</span>
+        <span class="rec-text"><strong>Beta Reduction</strong> — Portfolio beta 1.72 is structurally high. In Risk-Off signal, consider reducing high-beta positions or adding inverse ETF exposure. Do not implement unless L1 signals RISK-OFF.</span>
+      </li>
+      <li>
+        <span class="rec-tag rec-add">ADD</span>
+        <span class="rec-text"><strong>USD-Weakness Beneficiaries</strong> — In sustained USD-weakening regime, SHOP-D, NVDA-D, AMZN-D, and GFC-D (CAD exposure) are positioned to benefit from FX translation tailwinds. Monitor DXY weekly.</span>
+      </li>
+    </ul>
+
+    <!-- Key Risk Summary -->
+    <div class="divider"></div>
+    <div class="section-hdr">Key Risk Flags</div>
+    <div class="alert-grid">
+      <div class="alert-box high">
+        <div class="al">Portfolio Beta</div>
+        <div class="av neg">1.72</div>
+        <div class="ad">10% SPX drawdown = ~17.2% portfolio loss. No natural hedge.</div>
+      </div>
+      <div class="alert-box high">
+        <div class="al">Fixed Income Allocation</div>
+        <div class="av neg">0%</div>
+        <div class="ad">Zero duration offset. Fully long risk assets. Structural vulnerability.</div>
+      </div>
+      <div class="alert-box high">
+        <div class="al">GFC-D Concentration</div>
+        <div class="av neg">9.1%</div>
+        <div class="ad">Above 8% cap. Largest single position. Trim to ≤7.5%.</div>
+      </div>
+      <div class="alert-box warn">
+        <div class="al">MGT-D Concentration</div>
+        <div class="av neu">8.3%</div>
+        <div class="ad">Marginally above cap. Reduce on next rebalance.</div>
+      </div>
+      <div class="alert-box warn">
+        <div class="al">Speculative Positions</div>
+        <div class="av neu">4.2%</div>
+        <div class="ad">High-risk names (SPEC-D, NANO-D) above speculative alloc target.</div>
+      </div>
+      <div class="alert-box ok">
+        <div class="al">Energy Exposure</div>
+        <div class="av pos">5.8%</div>
+        <div class="ad">Within bounds. Domestic USD earner — regime hedge.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</div><!-- /content -->
+
+<!-- ═══════════════════════════════════════ SCRIPTS ═══ -->
+<script>
+'use strict';
+
+// ─────────────────────────────────────────────────────────────────
+// DEMO PORTFOLIO DATA — ALL FICTIONAL
+// Tickers use -D suffix to make clear these are demo names
+// ─────────────────────────────────────────────────────────────────
+const TOTAL_AUM      = 2450000;
+const STARTING_CAP   = 2262500;
+const DATA_DATE      = '2026-02-28';
+const PORTFOLIO_BETA = 1.72;
+const CAP            = 0.08;
+
+const BROKER_TOTALS = {
+  ALPHA: { name: 'Account Alpha (IRA)',    total: 1960000 },
+  BETA:  { name: 'Account Beta (Rollover)',total:  367500 },
+  GAMMA: { name: 'Account Gamma (Taxable)',total:  122500 },
+};
+
+// Demo positions — plausible sector/size distribution, fictional tickers/names
+const POSITIONS = [
+  { t:'GFC-D',   n:'Global Financials Compounder',  br:'ALPHA',      sh:3840,    px:58.12,  val:223180, cb:210000, glPct:6.3,    d1Pct:-0.54, sector:'Financials',  split:false },
+  { t:'MGT-D',   n:'Mid-Cap Growth ETF',             br:'ALPHA',      sh:720,     px:282.30, val:203256, cb:197000, glPct:3.2,    d1Pct:0.27,  sector:'ETF',         split:false },
+  { t:'NVDA-D',  n:'Semiconductor Leader (AI Infra)',br:'GAMMA',      sh:1002,    px:191.00, val:191382, cb:5200,   glPct:3580,   d1Pct:1.02,  sector:'Technology',  split:false },
+  { t:'NRG-D',   n:'Natural Gas Producer',           br:'BETA+ALPHA', sh:2900,    px:61.20,  val:177480, cb:null,   glPct:null,   d1Pct:0.91,  sector:'Energy',      split:true  },
+  { t:'ECOM-D',  n:'Global E-Commerce Platform',     br:'GAMMA+ALPHA',sh:1340,    px:127.50, val:170850, cb:null,   glPct:null,   d1Pct:2.42,  sector:'Technology',  split:true  },
+  { t:'IB-D',    n:'Investment Banking Leader',      br:'ALPHA',      sh:168,     px:930.00, val:156240, cb:103000, glPct:51.7,   d1Pct:0.61,  sector:'Financials',  split:false },
+  { t:'IDX500-D',n:'Equity Index 500 Fund',          br:'ALPHA',      sh:740,     px:180.10, val:133274, cb:null,   glPct:null,   d1Pct:-0.27, sector:'ETF',         split:false },
+  { t:'DEFI-D',  n:'DeFi Liquidity Protocol',        br:'ALPHA',      sh:29825,   px:4.31,   val:128546, cb:122000, glPct:5.4,    d1Pct:6.72,  sector:'Crypto/DeFi', split:false },
+  { t:'CLDP-D',  n:'Cloud Infrastructure Platform',  br:'ALPHA',      sh:590,     px:212.00, val:125080, cb:102000, glPct:22.6,   d1Pct:2.56,  sector:'Technology',  split:false },
+  { t:'VCAP-D',  n:'Value Cap Equity Fund',          br:'ALPHA',      sh:5580,    px:20.35,  val:113553, cb:null,   glPct:null,   d1Pct:-0.20, sector:'ETF',         split:false },
+  { t:'POWR-D',  n:'Industrial Power Systems',       br:'ALPHA',      sh:116,     px:845.00, val:98020,  cb:40000,  glPct:145,    d1Pct:-0.51, sector:'Industrials', split:false },
+  { t:'AERO-D',  n:'Aerospace Components Mfg',       br:'BETA',       sh:365,     px:263.00, val:95995,  cb:47000,  glPct:104,    d1Pct:2.71,  sector:'Industrials', split:false },
+  { t:'MM-D',    n:'US Treasury Money Market',       br:'ALPHA',      sh:92800,   px:1.00,   val:92800,  cb:null,   glPct:null,   d1Pct:0.00,  sector:'Cash/MM',     split:false },
+  { t:'DSTG-D',  n:'Data Storage Leader',            br:'ALPHA',      sh:903,     px:74.50,  val:67274,  cb:53000,  glPct:26.9,   d1Pct:0.46,  sector:'Technology',  split:false },
+  { t:'INTL-D',  n:'UK Property Developer (GBP)',    br:'ALPHA',      sh:5810,    px:9.95,   val:57810,  cb:52000,  glPct:11.2,   d1Pct:2.73,  sector:'Real Estate', split:false },
+  { t:'TRVL-D',  n:'Travel & Hospitality Platform',  br:'ALPHA',      sh:384,     px:129.00, val:49536,  cb:61000,  glPct:-18.8,  d1Pct:1.65,  sector:'Cons Disc',   split:false },
+  { t:'ROBO-D',  n:'Delivery Robotics Inc',          br:'ALPHA',      sh:5110,    px:9.60,   val:49056,  cb:63000,  glPct:-22.2,  d1Pct:-3.46, sector:'Technology',  split:false },
+  { t:'CASH',    n:'Cash & Money Market',             br:'ALL',        sh:null,    px:null,   val:45800,  cb:null,   glPct:null,   d1Pct:0.00,  sector:'Cash',        split:false },
+  { t:'CYBER-D', n:'Cybersecurity Leader',            br:'GAMMA',      sh:92,      px:390.00, val:35880,  cb:28400,  glPct:26.3,   d1Pct:-7.81, sector:'Technology',  split:false },
+  { t:'RIDE-D',  n:'Ride-Share Platform',             br:'ALPHA',      sh:460,     px:74.50,  val:34270,  cb:31750,  glPct:7.9,    d1Pct:1.26,  sector:'Technology',  split:false },
+  { t:'BILD-D',  n:'Homebuilder Group',               br:'BETA+ALPHA', sh:1609,    px:20.65,  val:33225,  cb:41000,  glPct:-19.0,  d1Pct:-0.97, sector:'Real Estate', split:true  },
+  { t:'SPEC-D',  n:'Speculative Gaming Play',         br:'ALPHA',      sh:4840,    px:6.75,   val:32670,  cb:120000, glPct:-72.8,  d1Pct:-1.18, sector:'Technology',  split:false },
+  { t:'UNITY-D', n:'Game Engine Platform',            br:'ALPHA',      sh:1508,    px:18.30,  val:27597,  cb:39000,  glPct:-29.2,  d1Pct:-1.30, sector:'Technology',  split:false },
+  { t:'MEDX-D',  n:'Medical Devices Innovator',       br:'ALPHA',      sh:174,     px:135.00, val:23490,  cb:16200,  glPct:45.0,   d1Pct:1.03,  sector:'Healthcare',  split:false },
+  { t:'FINTECH-D',n:'Fintech Software Leader',        br:'BETA',       sh:56,      px:384.00, val:21504,  cb:24500,  glPct:-12.2,  d1Pct:-0.26, sector:'Technology',  split:false },
+  { t:'BNPL-D',  n:'Buy-Now-Pay-Later Platform',      br:'ALPHA',      sh:310,     px:63.20,  val:19592,  cb:24000,  glPct:-18.4,  d1Pct:-1.74, sector:'Fintech',     split:false },
+  { t:'NANO-D',  n:'Semiconductor Niche (Power Mgmt)',br:'ALPHA',      sh:16,      px:1215,   val:19440,  cb:10600,  glPct:83.4,   d1Pct:2.46,  sector:'Technology',  split:false },
+  { t:'DRONE-D', n:'Defense Drone Systems',           br:'BETA',       sh:30,      px:267.00, val:8010,   cb:1630,   glPct:391,    d1Pct:-6.05, sector:'Defense',     split:false },
+];
+
+const FX = {
+  'GFC-D':    { EUR:0.10, GBP:0.05, JPY:0.00, CAD:0.45 },
+  'ECOM-D':   { EUR:0.14, GBP:0.07, JPY:0.00, CAD:0.28 },
+  'NVDA-D':   { EUR:0.08, GBP:0.02, JPY:0.07, CAD:0.00 },
+  'CLDP-D':   { EUR:0.09, GBP:0.08, JPY:0.04, CAD:0.02 },
+  'IB-D':     { EUR:0.15, GBP:0.12, JPY:0.05, CAD:0.01 },
+  'TRVL-D':   { EUR:0.20, GBP:0.10, JPY:0.12, CAD:0.03 },
+  'INTL-D':   { EUR:0.00, GBP:1.00, JPY:0.00, CAD:0.00 },
+  'AERO-D':   { EUR:0.18, GBP:0.10, JPY:0.03, CAD:0.02 },
+  'POWR-D':   { EUR:0.20, GBP:0.05, JPY:0.05, CAD:0.02 },
+  'CYBER-D':  { EUR:0.18, GBP:0.07, JPY:0.02, CAD:0.02 },
+  'RIDE-D':   { EUR:0.18, GBP:0.12, JPY:0.05, CAD:0.02 },
+  'FINTECH-D':{ EUR:0.05, GBP:0.10, JPY:0.00, CAD:0.15 },
+  'NANO-D':   { EUR:0.15, GBP:0.02, JPY:0.10, CAD:0.00 },
+  'DSTG-D':   { EUR:0.15, GBP:0.05, JPY:0.02, CAD:0.01 },
+  'NRG-D':    { EUR:0.00, GBP:0.00, JPY:0.00, CAD:0.00 },
+  'MGT-D':    { EUR:0.00, GBP:0.00, JPY:0.00, CAD:0.00 },
+  'IDX500-D': { EUR:0.00, GBP:0.00, JPY:0.00, CAD:0.00 },
+  'BILD-D':   { EUR:0.00, GBP:0.00, JPY:0.00, CAD:0.00 },
+  'ROBO-D':   { EUR:0.00, GBP:0.00, JPY:0.00, CAD:0.00 },
+};
+
+const SECTOR_COLORS = {
+  'Technology':  '#3b82f6',
+  'Financials':  '#22c55e',
+  'ETF':         '#a855f7',
+  'Energy':      '#f97316',
+  'Cons Disc':   '#f59e0b',
+  'Industrials': '#64748b',
+  'Healthcare':  '#ec4899',
+  'Real Estate': '#14b8a6',
+  'Defense':     '#ef4444',
+  'Crypto/DeFi': '#8b5cf6',
+  'Cash/MM':     '#475569',
+  'Cash':        '#475569',
+  'Fintech':     '#06b6d4',
+};
+
+// ─────────────────────────────────────────────────────────────────
+// UTILS
+// ─────────────────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const fmt$ = v => v == null ? '—' : '$' + v.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+const fmtPct  = v => v == null ? '—' : (v >= 0 ? '+' : '') + v.toFixed(2) + '%';
+const fmtPct1 = v => v == null ? '—' : (v >= 0 ? '+' : '') + v.toFixed(1) + '%';
+const clrPct  = v => v == null ? '' : (v > 0 ? 'pos' : v < 0 ? 'neg' : 'neu');
+const sdot    = sector => `<span class="sdot" style="background:${SECTOR_COLORS[sector]||'#64748b'}"></span>`;
+
+// ─────────────────────────────────────────────────────────────────
+// CARD TOGGLE
+// ─────────────────────────────────────────────────────────────────
+function toggleCard(id) {
+  const body = $('body-'+id), chev = $('chev-'+id);
+  const collapsed = body.classList.toggle('collapsed');
+  chev.classList.toggle('open', !collapsed);
+}
+
+// ─────────────────────────────────────────────────────────────────
+// NAV TABS
+// ─────────────────────────────────────────────────────────────────
+function setActiveTab(id) {
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  const tab = $('tab-' + id);
+  if (tab) tab.classList.add('active');
+}
+
+function scrollToLayer(id) {
+  const body = $('body-' + id), chev = $('chev-' + id);
+  if (body && body.classList.contains('collapsed')) {
+    body.classList.remove('collapsed');
+    if (chev) chev.classList.add('open');
+  }
+  const card = $('card-' + id);
+  if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  setActiveTab(id);
+}
+
+(function () {
+  const navH = document.getElementById('nav-tabs').offsetHeight + 8;
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) setActiveTab(e.target.id.replace('card-', '')); });
+  }, { rootMargin: `-${navH}px 0px -60% 0px`, threshold: 0 });
+  ['l1','l2','l3','l4'].forEach(id => { const el = $('card-'+id); if (el) obs.observe(el); });
+})();
+
+// ─────────────────────────────────────────────────────────────────
+// LAYER 2 — CONCENTRATION
+// ─────────────────────────────────────────────────────────────────
+function renderL2() {
+  const alerts = [
+    { cls:'high', lbl:'Portfolio Beta',       val:'1.72',  desc:'HIGH — 10% SPX = ~17.2% portfolio drawdown' },
+    { cls:'high', lbl:'Fixed Income Alloc',   val:'0%',    desc:'ZERO FI — no duration hedge, fully long equities' },
+    { cls:'high', lbl:'GFC-D Concentration',  val:'9.1%',  desc:'⚠ BREACH — above 8% single-position cap' },
+    { cls:'warn', lbl:'MGT-D Concentration',  val:'8.3%',  desc:'⚠ BREACH — marginally above 8% cap' },
+    { cls:'ok',   lbl:'DEFI-D Concentration', val:'5.2%',  desc:'Within bounds — crypto exposure controlled' },
+  ];
+  $('l2-alerts').innerHTML = alerts.map(a =>
+    `<div class="alert-box ${a.cls}">
+      <div class="al">${a.lbl}</div>
+      <div class="av ${a.cls==='high'?'neg':a.cls==='warn'?'neu':'pos'}">${a.val}</div>
+      <div class="ad">${a.desc}</div>
+    </div>`
+  ).join('');
+
+  const gainDollar = TOTAL_AUM - STARTING_CAP;
+  const gainPct = gainDollar / STARTING_CAP * 100;
+  const cashTotal = POSITIONS.filter(p => p.sector === 'Cash' || p.sector === 'Cash/MM').reduce((s,p) => s+p.val, 0);
+  const equityTotal = TOTAL_AUM - cashTotal;
+  $('l2-summary').innerHTML = [
+    { lbl:'Total AUM',       val: fmt$(TOTAL_AUM),  desc:'Demo portfolio — Q1 2026', cls:'' },
+    { lbl:'vs Jan 1 2026',   val: `${fmtPct1(gainPct)} / ${fmt$(gainDollar)}`, desc:`From $${STARTING_CAP.toLocaleString()}`, cls:'pos' },
+    { lbl:'Equity Deployed', val: fmt$(equityTotal), desc: (equityTotal/TOTAL_AUM*100).toFixed(1)+'% of AUM', cls:'' },
+    { lbl:'Cash/MM',         val: fmt$(cashTotal),  desc: (cashTotal/TOTAL_AUM*100).toFixed(1)+'% of AUM', cls:'' },
+    { lbl:'Total Positions', val: POSITIONS.filter(p=>p.sector!=='Cash').length.toString(), desc:'Excl. cash/MM', cls:'' },
+    { lbl:'Portfolio Beta',  val: PORTFOLIO_BETA.toFixed(2), desc:'Structural risk — HIGH', cls:'neg' },
+  ].map(s => `<div class="alert-box ok">
+    <div class="al">${s.lbl}</div>
+    <div class="av ${s.cls}">${s.val}</div>
+    <div class="ad">${s.desc}</div>
+  </div>`).join('');
+
+  $('l2-brokers').innerHTML = Object.entries(BROKER_TOTALS).map(([k,b]) =>
+    `<div class="alert-box ok">
+      <div class="al">${k} — ${b.name}</div>
+      <div class="av">${fmt$(b.total)}</div>
+      <div class="ad">${(b.total/TOTAL_AUM*100).toFixed(1)}% of AUM</div>
+    </div>`
+  ).join('');
+
+  const sorted = [...POSITIONS].sort((a,b) => b.val - a.val);
+  const rows = sorted.map(p => {
+    const pct = p.val / TOTAL_AUM;
+    const pctStr = (pct*100).toFixed(2) + '%';
+    const isBreach = pct > CAP && p.sector !== 'Cash' && p.sector !== 'Cash/MM';
+    const isWarn   = pct > CAP * 0.9 && pct <= CAP && p.sector !== 'Cash' && p.sector !== 'Cash/MM';
+    const barCls   = isBreach ? 'breach' : isWarn ? 'warn' : '';
+    const barW     = Math.min(pct / CAP * 100, 130).toFixed(1);
+    const shStr    = p.sh != null ? p.sh.toLocaleString('en-US', {maximumFractionDigits:2}) : '—';
+    const pxStr    = p.px != null ? '$' + p.px.toLocaleString('en-US', {minimumFractionDigits:2,maximumFractionDigits:2}) : '—';
+    const glStr    = p.glPct != null ? fmtPct(p.glPct) : '—';
+    const glCls    = p.glPct != null ? clrPct(p.glPct) : '';
+    const d1Cls    = clrPct(p.d1Pct);
+    const splitTag = p.split ? ' <span class="badge badge-b" style="font-size:9px;vertical-align:middle;padding:1px 5px">SPLIT</span>' : '';
+    const rowCls   = isBreach ? 'breach' : '';
+    return `<tr class="${rowCls}">
+      <td><strong>${p.t}</strong>${splitTag}</td>
+      <td style="color:var(--text-mid)">${p.n}</td>
+      <td style="color:var(--text-dim)">${p.br}</td>
+      <td class="r">${shStr}</td>
+      <td class="r">${pxStr}</td>
+      <td class="r"><strong>${fmt$(p.val)}</strong></td>
+      <td class="r ${isBreach?'neg':isWarn?'neu':''}">${pctStr}</td>
+      <td><div class="bar-bg"><div class="bar-fill ${barCls}" style="width:${barW}%"></div></div></td>
+      <td class="r ${d1Cls}">${fmtPct(p.d1Pct)}</td>
+      <td class="r ${glCls}">${glStr}</td>
+      <td>${sdot(p.sector)}${p.sector}</td>
+    </tr>`;
+  }).join('');
+  $('l2-tbody').innerHTML = rows;
+}
+
+// ─────────────────────────────────────────────────────────────────
+// LAYER 3 — FX IMPACT
+// ─────────────────────────────────────────────────────────────────
+function renderL3() {
+  const CCY = ['EUR','GBP','JPY','CAD'];
+  const ccy_labels = { EUR:'Euro', GBP:'British Pound', JPY:'Japanese Yen', CAD:'Canadian Dollar' };
+  const ccy_colors = { EUR:'eur', GBP:'gbp', JPY:'jpy', CAD:'cad' };
+
+  const totals = { EUR:0, GBP:0, JPY:0, CAD:0 };
+  POSITIONS.forEach(p => {
+    const fx = FX[p.t];
+    if (!fx) return;
+    CCY.forEach(c => { totals[c] += (fx[c] || 0) * p.val; });
+  });
+
+  $('l3-fx-tiles').innerHTML = CCY.map(c => {
+    const pct = totals[c] / TOTAL_AUM * 100;
+    const barW = Math.min(pct * 4, 100).toFixed(1);
+    return `<div class="fx-tile">
+      <div class="fl ${ccy_colors[c]}-color">${c} — ${ccy_labels[c]}</div>
+      <div class="fv ${ccy_colors[c]}-color">${pct.toFixed(1)}%</div>
+      <div class="fd">${fmt$(totals[c])} revenue-weighted exposure</div>
+      <div class="fx-bar-track"><div class="fx-bar-fill ${ccy_colors[c]}-bar" style="width:${barW}%"></div></div>
+    </div>`;
+  }).join('') + `<div class="fx-tile">
+    <div class="fl usd-color">USD — Domestic</div>
+    <div class="fv usd-color">${(100 - CCY.reduce((s,c) => s + totals[c]/TOTAL_AUM*100, 0)).toFixed(1)}%</div>
+    <div class="fd">USD-denominated / domestic revenue</div>
+    <div class="fx-bar-track"><div class="fx-bar-fill usd-bar" style="width:${Math.min((100 - CCY.reduce((s,c) => s + totals[c]/TOTAL_AUM*100, 0)) * 0.5, 100).toFixed(1)}%"></div></div>
+  </div>`;
+
+  const fxRows = POSITIONS.filter(p => {
+    const fx = FX[p.t];
+    if (!fx) return false;
+    return CCY.reduce((s,c) => s + (fx[c]||0), 0) >= 0.15;
+  }).sort((a,b) => b.val - a.val).map(p => {
+    const fx = FX[p.t] || {};
+    const intlPct = CCY.reduce((s,c) => s + (fx[c]||0), 0) * 100;
+    const pct = p.val / TOTAL_AUM * 100;
+    const impact = intlPct >= 40 ? 'STRONG TAILWIND' : intlPct >= 20 ? 'TAILWIND' : 'MILD TAILWIND';
+    const impCls = intlPct >= 40 ? 'badge-on' : intlPct >= 20 ? 'badge-b' : 'badge-n';
+    return `<tr>
+      <td><strong>${p.t}</strong></td>
+      <td style="color:var(--text-mid)">${p.n}</td>
+      <td class="r">${fmt$(p.val)}</td>
+      <td class="r">${pct.toFixed(2)}%</td>
+      <td class="r eur-color">${((fx.EUR||0)*100).toFixed(0)}%</td>
+      <td class="r gbp-color">${((fx.GBP||0)*100).toFixed(0)}%</td>
+      <td class="r jpy-color">${((fx.JPY||0)*100).toFixed(0)}%</td>
+      <td class="r cad-color">${((fx.CAD||0)*100).toFixed(0)}%</td>
+      <td class="r pos">${intlPct.toFixed(0)}%</td>
+      <td><span class="badge ${impCls}" style="font-size:9px">${impact}</span></td>
+    </tr>`;
+  }).join('');
+  $('l3-tbody').innerHTML = fxRows;
+}
+
+// ─────────────────────────────────────────────────────────────────
+// REGIME SCENARIOS (toggle)
+// ─────────────────────────────────────────────────────────────────
+const REGIME_CONTENT = {
+  on: {
+    bannerStyle: 'border-color:var(--green);background:#22c55e08',
+    titleStyle:  'color:var(--green)',
+    title:       '✅ REGIME: RISK-ON',
+    desc:        'RISK-ON scenario: 3+ FRED indicators BULLISH. Fed easing, DXY weakening, real yields declining, or balance sheet expanding. Supports adding exposure to high-beta names, international-revenue holdings (ECOM-D, NVDA-D, CLDP-D, INTL-D), and growth positions. Reduce defensive posture. This demo portfolio is well-positioned in a sustained Risk-On regime.',
+  },
+  neu: {
+    bannerStyle: 'border-color:var(--yellow);background:#eab30808',
+    titleStyle:  'color:var(--yellow)',
+    title:       '⚡ REGIME: NEUTRAL / TRANSITIONAL',
+    desc:        'Mixed macro signals — not enough BULLISH or BEARISH readings for a clear regime call. Hold current positioning. Monitor DXY and real yield direction closely. Q1 2026 base case: USD weakening bias persists, but watch for reversal triggers. Maintain discipline on GFC-D/MGT-D concentration caps. Reduce high-beta exposure at the margin.',
+  },
+  off: {
+    bannerStyle: 'border-color:var(--red);background:#ef444408',
+    titleStyle:  'color:var(--red)',
+    title:       '🔴 REGIME: RISK-OFF',
+    desc:        'RISK-OFF scenario: 3+ FRED indicators BEARISH. With portfolio beta of 1.72 and zero fixed income, this regime requires immediate attention. Consider reducing high-beta positions (SPEC-D, NANO-D, ROBO-D, DEFI-D), trimming GFC-D/MGT-D breaches, and initiating fixed income hedge (SGOV, BIL, TLT). DXY strengthening = headwind for all intl-revenue names.',
+  },
+};
+
+let currentRegimeTab = 'neu';
+
+function setRegimeScenario(mode) {
+  currentRegimeTab = mode;
+  ['on','neu','off'].forEach(m => {
+    const el = $('rtab-' + m);
+    el.className = 'rtab' + (m === mode ? ` active-${m==='on'?'on':m==='off'?'off':'neu'}` : '');
+  });
+  const cfg = REGIME_CONTENT[mode];
+  const banner = $('l4-regime-banner');
+  banner.setAttribute('style', cfg.bannerStyle);
+  $('l4-regime-title').setAttribute('style', cfg.titleStyle);
+  $('l4-regime-title').textContent = cfg.title;
+  $('l4-regime-desc').textContent  = cfg.desc;
+}
+
+function updateRegimeBannerFromSignal(composite) {
+  const mode = composite === 'RISK-ON' ? 'on' : composite === 'RISK-OFF' ? 'off' : 'neu';
+  setRegimeScenario(mode);
+}
+
+// ─────────────────────────────────────────────────────────────────
+// LAYER 1 — LIVE PUBLIC MACRO DATA
+// Using FRED public API (no key needed for recent endpoints via proxy-free approach)
+// and Yahoo Finance for VIX
+// ─────────────────────────────────────────────────────────────────
+
+// Fallback snapshot (approximate Feb 2026 values)
+const SNAPSHOT = {
+  FEDFUNDS: { label:'Fed Funds Rate',      valStr:'4.33%', date:'2026-02-01', signal:'NEUTRAL', chg:'-0.00pp',
+    tooltip:'Fed on hold. Market pricing 1-2 cuts in H1 2026. Neutral signal — no 90-day change >5bp.' },
+  DTWEXBGS: { label:'DXY Trade-Wtd Index', valStr:'102.4', date:'2026-02-21', signal:'BULLISH', chg:'-1.8%',
+    tooltip:'USD weakening trend — >1% decline vs 90 days ago. BULLISH for intl-revenue holdings (ECOM-D, NVDA-D, IB-D).' },
+  DFII10:   { label:'10Y TIPS Real Yield', valStr:'1.82%', date:'2026-02-21', signal:'NEUTRAL', chg:'-0.04pp',
+    tooltip:'Real yields slightly lower. Mildly supportive for growth/tech. Watch for sustained move below 1.5%.' },
+  WALCL:    { label:'Fed Balance Sheet',   valStr:'$6.74T', date:'2026-02-19', signal:'BEARISH', chg:'-$82B',
+    tooltip:'QT continuing — balance sheet contracted >$50B in 90 days. BEARISH signal. Reducing system liquidity.' },
+};
+
+function compositeSignal(signals) {
+  const bulls = signals.filter(s=>s==='BULLISH').length;
+  const bears = signals.filter(s=>s==='BEARISH').length;
+  if (bulls >= 3) return 'RISK-ON';
+  if (bears >= 3) return 'RISK-OFF';
+  return 'NEUTRAL';
+}
+
+function renderKPIs(results, container) {
+  const kpis = Object.entries(results).map(([sid, d]) => {
+    const sigBadge = d.signal==='BULLISH' ? 'badge-on' : d.signal==='BEARISH' ? 'badge-off' : 'badge-n';
+    const chgCls   = d.signal==='BULLISH' ? 'pos' : d.signal==='BEARISH' ? 'neg' : 'neu';
+    return `<div class="kpi" title="${d.tooltip||''}">
+      <div class="kl">${d.label}</div>
+      <div class="kv">${d.valStr}</div>
+      <div class="kd">90d: <span class="${chgCls}">${d.chg}</span></div>
+      <div class="kd" style="font-size:10px">as of ${d.date||'—'}</div>
+      <div class="ks"><span class="badge ${sigBadge}">${d.signal}</span></div>
+      <div class="kpi-tooltip">${d.tooltip||''}</div>
+    </div>`;
+  }).join('');
+  $(container).innerHTML = kpis;
+}
+
+function getVal90d(obs) {
+  if (!obs || obs.length === 0) return [null, null, null];
+  const valid = obs
+    .filter(o => o.value && o.value !== '.' && !isNaN(parseFloat(o.value)))
+    .map(o => ({ date: new Date(o.date), val: parseFloat(o.value) }))
+    .sort((a,b) => b.date - a.date);
+  if (!valid.length) return [null, null, null];
+  const cur = valid[0];
+  const target = new Date(cur.date); target.setDate(target.getDate() - 90);
+  const hist = valid.find(o => o.date <= target);
+  return [cur.val, hist ? hist.val : null, cur.date.toISOString().slice(0,10)];
+}
+
+function computeSignal(sid, current, prev) {
+  if (current == null || prev == null) return ['NEUTRAL', 'N/A', ''];
+  const diff = current - prev;
+  const tooltips = {
+    FEDFUNDS: v => `Fed Funds ${v>=0?'rising':'falling'} ${Math.abs(v).toFixed(2)}pp in 90 days. ${v < -0.05 ? 'Easing = BULLISH for risk assets.' : v > 0.05 ? 'Tightening = BEARISH for growth/tech.' : 'On hold — neutral for risk regime.'}`,
+    DTWEXBGS: (v,c,p) => { const pct=(c-p)/p*100; return `DXY ${pct<0?'weakening':'strengthening'} ${Math.abs(pct).toFixed(1)}% in 90 days. ${pct<-1?'USD weakness = FX tailwind for intl-revenue holdings.':pct>1?'USD strength = FX headwind. Watch ECOM-D, NVDA-D, IB-D.':'Stable USD — neutral FX regime.'}`; },
+    DFII10:   v => `Real yields ${v<0?'declining':'rising'} ${Math.abs(v).toFixed(2)}pp. ${v<-0.10?'Declining real yields BULLISH for growth/tech (NVDA-D, ECOM-D, CYBER-D).':v>0.10?'Rising real yields BEARISH for long-duration growth. Rotate to energy/financials.':'Stable real yields — regime neutral.'}`,
+    WALCL:    (v,c,p) => { const b=(c-p)/1000; return `Balance sheet ${b>0?'expanding':'contracting'} ~$${Math.abs(b).toFixed(0)}B. ${b>50?'QE/expansion = BULLISH liquidity signal.':b<-50?'QT = BEARISH — tightening system liquidity.':'Stable balance sheet — neutral.'}`; },
+  };
+  if (sid === 'FEDFUNDS') {
+    const s = diff < -0.05 ? 'BULLISH' : diff > 0.05 ? 'BEARISH' : 'NEUTRAL';
+    return [s, (diff>=0?'+':'')+diff.toFixed(2)+'pp', tooltips.FEDFUNDS(diff)];
+  }
+  if (sid === 'DTWEXBGS') {
+    const pct = (current-prev)/prev*100;
+    const s = pct < -1.0 ? 'BULLISH' : pct > 1.0 ? 'BEARISH' : 'NEUTRAL';
+    return [s, (pct>=0?'+':'')+pct.toFixed(1)+'%', tooltips.DTWEXBGS(pct,current,prev)];
+  }
+  if (sid === 'DFII10') {
+    const s = diff < -0.10 ? 'BULLISH' : diff > 0.10 ? 'BEARISH' : 'NEUTRAL';
+    return [s, (diff>=0?'+':'')+diff.toFixed(2)+'pp', tooltips.DFII10(diff)];
+  }
+  if (sid === 'WALCL') {
+    const b = diff/1000;
+    const s = b > 50 ? 'BULLISH' : b < -50 ? 'BEARISH' : 'NEUTRAL';
+    return [s, (b>=0?'+':'')+b.toFixed(0)+'B', tooltips.WALCL(b,current,prev)];
+  }
+  return ['NEUTRAL', diff.toFixed(2), ''];
+}
+
+const FRED_META = {
+  FEDFUNDS: { label:'Fed Funds Rate',      fmt: v => v.toFixed(2)+'%' },
+  DTWEXBGS: { label:'DXY Trade-Wtd Index', fmt: v => v.toFixed(1) },
+  DFII10:   { label:'10Y TIPS Real Yield', fmt: v => v.toFixed(2)+'%' },
+  WALCL:    { label:'Fed Balance Sheet',   fmt: v => '$'+(v/1e6).toFixed(2)+'T' },
+};
+
+// FRED public API (no key required for these series via their public endpoint)
+async function fetchFredPublic(sid) {
+  const url = `https://fred.stlouisfed.org/graph/fredgraph.csv?id=${sid}&vintage_date=9999-12-31`;
+  const resp = await fetch(url, { signal: AbortSignal.timeout(8000) });
+  if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+  const csv = await resp.text();
+  const lines = csv.trim().split('\n').slice(1);
+  return lines.map(l => {
+    const [date, value] = l.split(',');
+    return { date, value: value?.trim() === '.' ? null : value?.trim() };
+  }).filter(o => o.value !== null).reverse();
+}
+
+async function loadL1() {
+  const dot = $('proxy-dot'), lbl = $('proxy-label');
+  const SERIES = ['FEDFUNDS','DTWEXBGS','DFII10','WALCL'];
+
+  try {
+    const results = {};
+    const signals = [];
+    let anyFailed = false;
+
+    await Promise.all(SERIES.map(async sid => {
+      try {
+        const obs = await fetchFredPublic(sid);
+        const [cur, prev, dateStr] = getVal90d(obs);
+        const [sig, chg, tip] = computeSignal(sid, cur, prev);
+        results[sid] = {
+          label:   FRED_META[sid].label,
+          valStr:  cur != null ? FRED_META[sid].fmt(cur) : '—',
+          date:    dateStr,
+          signal:  sig,
+          chg,
+          tooltip: tip,
+        };
+        signals.push(sig);
+      } catch(e) {
+        anyFailed = true;
+        const snap = SNAPSHOT[sid];
+        results[sid] = snap;
+        signals.push(snap.signal);
+      }
+    }));
+
+    const composite = compositeSignal(signals);
+    const compBadge = composite==='RISK-ON' ? 'badge-on' : composite==='RISK-OFF' ? 'badge-off' : 'badge-n';
+    const card = $('card-l1');
+    card.className = `card ${composite==='RISK-ON'?'risk-on':composite==='RISK-OFF'?'risk-off':'neutral'}`;
+
+    $('regime-badge').className = `badge ${compBadge}`;
+    $('regime-badge').textContent = composite;
+
+    if (anyFailed) {
+      $('l1-loading').style.display = 'none';
+      $('l1-error').style.display = '';
+      $('l1-fallback').style.display = '';
+      renderKPIs(results, 'l1-kpis-fallback');
+    } else {
+      dot.classList.add('on');
+      lbl.textContent = 'Live data ✓';
+    }
+
+    $('l1-loading').style.display = 'none';
+    $('l1-content').style.display = '';
+    renderKPIs(results, 'l1-kpis');
+    $('l1-date').textContent = new Date().toISOString().slice(0,10);
+
+    updateRegimeBannerFromSignal(composite);
+
+  } catch(e) {
+    // Full failure — show snapshot
+    dot.classList.remove('on');
+    lbl.textContent = 'Snapshot mode';
+    $('l1-loading').style.display = 'none';
+    $('l1-error').style.display = '';
+    $('l1-fallback').style.display = '';
+    renderKPIs(SNAPSHOT, 'l1-kpis-fallback');
+    const signals = Object.values(SNAPSHOT).map(s => s.signal);
+    const composite = compositeSignal(signals);
+    $('regime-badge').className = `badge ${composite==='RISK-ON'?'badge-on':composite==='RISK-OFF'?'badge-off':'badge-n'}`;
+    $('regime-badge').textContent = composite;
+    updateRegimeBannerFromSignal(composite);
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────
+// REFRESH BUTTON
+// ─────────────────────────────────────────────────────────────────
+async function refreshAll() {
+  const btn = $('refresh-btn');
+  btn.classList.add('spinning');
+  btn.disabled = true;
+  $('l1-loading').style.display = '';
+  $('l1-content').style.display = 'none';
+  $('l1-error').style.display = 'none';
+  $('l1-fallback').style.display = 'none';
+  $('regime-badge').textContent = 'Loading…';
+  $('proxy-dot').classList.remove('on');
+  $('proxy-label').textContent = 'Refreshing…';
+  await loadL1();
+  btn.classList.remove('spinning');
+  btn.disabled = false;
+}
+
+// ─────────────────────────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  $('hdr-generated').textContent = new Date().toISOString().slice(0, 10);
+  renderL2();
+  renderL3();
+  loadL1();
+  setRegimeScenario('neu');
+});
+</script>
+</body>
+</html>
